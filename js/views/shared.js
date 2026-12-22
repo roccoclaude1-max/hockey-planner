@@ -187,7 +187,7 @@
   Shared.videoLink = function (e) {
     if (!e) return '';
     if (e.videoUrl) return e.videoUrl;
-    const base = ((Store.state.settings.baseUrl || '').trim()).replace(/\/+$/, '');
+    const base = ((Store.state.settings.baseUrl || 'https://roccoclaude1-max.github.io/hockey-planner').trim()).replace(/\/+$/, '');
     if (e.video && base) return base + '/' + e.video;
     const m = String(e.source || '').match(/https?:\/\/(?:www\.)?instagram\.com\/\S+/); if (m) return m[0];
     return '';
