@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Citación de Partido</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root {
+    --blue: #1d4fa8;
+    --blue-strong: #10336f;
+    --blue-soft: #e8eefb;
+    --pitch: #16915a;
+    --pitch-strong: #0f6e44;
+    --paper: #f3f7fc;
+    --surface: #ffffff;
+    --ink: #10233d;
+    --ink-soft: #536480;
+    --line: #d6e0ee;
+    --line-soft: #eaf1f9;
+    --amber: #b5791f;
+    --amber-soft: #f4e6ca;
+    --danger: #a3402f;
+    --shadow: 0 1px 2px rgba(16,35,61,0.06), 0 8px 24px -12px rgba(16,35,61,0.18);
+    --radius: 10px;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --blue: #7fa8f2;
+      --blue-strong: #16305a;
+      --blue-soft: #182849;
+      --pitch: #48d18c;
+      --pitch-strong: #2f9963;
+      --paper: #0e1622;
+      --surface: #16212f;
+      --ink: #eaf1fb;
+      --ink-soft: #a3b3cc;
+      --line: #29394e;
+      --line-soft: #1e2c3d;
+      --amber: #e0ac52;
+      --amber-soft: #3a2f1a;
+      --danger: #e08069;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -14px rgba(0,0,0,0.55);
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --blue: #7fa8f2;
+    --blue-strong: #16305a;
+    --blue-soft: #182849;
+    --pitch: #48d18c;
+    --pitch-strong: #2f9963;
+    --paper: #0e1622;
+    --surface: #16212f;
+    --ink: #eaf1fb;
+    --ink-soft: #a3b3cc;
+    --line: #29394e;
+    --line-soft: #1e2c3d;
+    --amber: #e0ac52;
+    --amber-soft: #3a2f1a;
+    --danger: #e08069;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 28px -14px rgba(0,0,0,0.55);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .topbar {
+    background: var(--blue-strong);
+    color: #fdfdf9;
+    padding: max(14px, env(safe-area-inset-top)) 20px 14px;
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .topbar .mark {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .topbar .tag {
+    font-size: 12.5px;
+    color: rgba(253,253,249,0.75);
+  }
+
+  .shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 20px 100px;
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .shell { grid-template-columns: 1fr; padding-bottom: 96px; }
+    .preview-wrap { position: static; }
+  }
+
+  h1, h2, h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px 20px 22px;
+  }
+
+  .panel + .panel { margin-top: 20px; }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .panel h2 {
+    font-size: 21px;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--blue-strong);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel h2 .num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    background: var(--line-soft);
+    border-radius: 5px;
+    padding: 2px 6px;
+  }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-soft);
+  }
+  .field input[type="text"],
+  .field input[type="date"],
+  .field input[type="time"],
+  .field input[type="url"],
+  .field textarea {
+    font-family: inherit;
+    /* 16px stops iOS Safari from auto-zooming the page on focus */
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 11px 12px;
+    outline: none;
+    width: 100%;
+    min-height: 44px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field input:focus, .field textarea:focus {
+    border-color: var(--pitch);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pitch) 20%, transparent);
+  }
+
+  .checkline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    margin-top: 14px;
+    color: var(--ink-soft);
+    min-height: 44px;
+  }
+  .checkline input { accent-color: var(--amber); width: 20px; height: 20px; flex-shrink: 0; }
+  .checkline strong { color: var(--ink); font-weight: 600; }
+
+  /* Roster (plantel) */
+  .roster-add {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .roster-add input {
+    flex: 1;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 11px 12px;
+    outline: none;
+    min-height: 44px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .roster-add input:focus {
+    border-color: var(--pitch);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pitch) 20%, transparent);
+  }
+  .btn {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    border: none;
+    border-radius: 7px;
+    padding: 11px 16px;
+    min-height: 44px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.08s ease, filter 0.15s ease;
+    touch-action: manipulation;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-pitch { background: var(--pitch); color: #f7fbf8; }
+  .btn-pitch:hover { filter: brightness(1.06); }
+  .btn-ghost { background: var(--line-soft); color: var(--ink); }
+  .btn-ghost:hover { filter: brightness(0.97); }
+  .btn-amber { background: var(--amber); color: #241a08; }
+  .btn-danger-ghost { background: transparent; color: var(--danger); padding: 6px 10px; font-size: 12.5px; min-height: auto; }
+  .btn-danger-ghost:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-add-match { width: 100%; margin-top: 20px; }
+
+  .plantel-list {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    max-height: 210px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .plantel-chip {
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--paper);
+    border: 1px solid var(--line-soft);
+    border-radius: 20px;
+    padding: 5px 12px;
+  }
+
+  .empty-hint {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    padding: 10px 4px;
+  }
+
+  .count-pill {
+    margin-left: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    background: var(--pitch);
+    color: #f7fbf8;
+    border-radius: 20px;
+    padding: 3px 10px;
+    white-space: nowrap;
+  }
+
+  /* Match blocks */
+  .match-panel { border-top: 3px solid var(--blue); }
+  .subhead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+    margin-bottom: 4px;
+  }
+  .subhead h3 {
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+
+  .match-roster {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .match-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px;
+    min-height: 44px;
+    border: 1px solid var(--line-soft);
+    border-radius: 7px;
+    background: var(--paper);
+  }
+  .match-row.selected { border-color: var(--pitch); background: color-mix(in srgb, var(--pitch) 8%, var(--surface)); }
+  .match-row.taken { opacity: 0.5; }
+  .match-row input[type="checkbox"] { accent-color: var(--pitch); width: 21px; height: 21px; flex-shrink: 0; }
+  .match-row .name { font-size: 14.5px; font-weight: 500; display: flex; flex-direction: column; }
+  .match-row .taken-tag { font-size: 11px; font-weight: 500; color: var(--ink-soft); text-transform: none; letter-spacing: 0; }
+  .match-row .gk-toggle {
+    font-size: 16px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 7px;
+    width: 40px;
+    height: 38px;
+    cursor: pointer;
+    line-height: 1;
+    touch-action: manipulation;
+  }
+  .match-row .gk-toggle.active { background: var(--amber-soft); border-color: var(--amber); }
+  .match-row .gk-toggle:disabled { cursor: not-allowed; opacity: 0.4; }
+
+  .remove-match {
+    margin-left: auto;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    border-radius: 7px;
+    font-size: 12.5px;
+    padding: 8px 12px;
+    min-height: 40px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .remove-match:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* Preview */
+  .preview-wrap { position: sticky; top: 20px; }
+
+  .ticket {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .ticket-head {
+    background: var(--blue);
+    color: #f7fbf8;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ticket-head span { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+  .ticket-body {
+    padding: 20px 20px 6px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+  .ticket-body b { font-weight: 700; }
+  .match-block + .match-block { margin-top: 4px; }
+  /* Each .line is one "island" of the WhatsApp message — the gap between
+     them stands in for the blank line in the copied text. */
+  .ticket-body .line { margin-bottom: 16px; }
+  .ticket-body .line:last-child { margin-bottom: 0; }
+  .ticket-body .warn {
+    background: var(--amber-soft);
+    border-left: 3px solid var(--amber);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13.5px;
+  }
+  .ticket-body .loc {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    word-break: break-word;
+  }
+  .ticket-divider {
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--pitch-strong);
+    font-weight: 600;
+    margin: 0 0 10px;
+    text-transform: uppercase;
+  }
+  .roster-block {
+    background: var(--paper);
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13.5px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    color: var(--ink);
+  }
+  .ticket-notch-row {
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    margin-top: 16px;
+  }
+  .ticket-notch-row .dash {
+    flex: 1;
+    border-top: 2px dashed var(--line);
+    margin: 0 8px;
+  }
+  .ticket-foot {
+    padding: 14px 20px 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .change-flag {
+    margin: 10px 0 4px;
+    text-align: center;
+    font-weight: 700;
+    color: var(--danger);
+    font-size: 14px;
+  }
+
+  .copied-flash {
+    font-size: 12.5px;
+    color: var(--pitch-strong);
+    font-weight: 600;
+    align-self: center;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .copied-flash.show { opacity: 1; }
+
+  .hint {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-top: 14px;
+    line-height: 1.55;
+  }
+
+  .backup-panel { margin-top: 20px; }
+  .backup-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .backup-box { margin-top: 12px; }
+  .backup-box textarea {
+    width: 100%;
+    min-height: 90px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 10px;
+    resize: vertical;
+  }
+  .backup-box textarea:focus {
+    outline: none;
+    border-color: var(--pitch);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pitch) 20%, transparent);
+  }
+
+  /* On phones the "Copiar" button can end up far below the fold once the
+     roster block grows, so pin a persistent shortcut above the home
+     indicator. Hidden on wider layouts, where the button in the card is
+     already always in view alongside the form. */
+  .fab-copy { display: none; }
+  @media (max-width: 880px) {
+    .fab-copy {
+      display: flex;
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      width: auto;
+      box-shadow: 0 4px 18px -4px rgba(16,35,61,0.4);
+      z-index: 20;
+    }
+  }
+
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
+</style>
+</head>
+<body>
+
+
+<div class="topbar">
+  <span class="mark">⚽ Citación de Partido</span>
+  <span class="tag">armá una o varias citaciones en el mismo mensaje y copiá el texto listo para WhatsApp</span>
+</div>
+
+<div class="shell">
+  <div class="col-form">
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2><span class="num">Plantel</span> Jugadores</h2>
+        <span class="count-pill" id="plantel-count">0 jugadores</span>
+      </div>
+      <div class="roster-add">
+        <input type="text" id="new-player" placeholder="Agregar jugador al plantel… (Enter para sumar)">
+        <button class="btn btn-pitch" id="btn-add">+ Agregar</button>
+      </div>
+      <div class="plantel-list" id="plantel-list"></div>
+      <div class="hint">Los jugadores del plantel no se borran desde acá, para no perder de vista quién es quién: en cada partido simplemente los tildás o destildás como convocados. Un jugador convocado en un partido queda bloqueado en el otro, para que no aparezca citado en dos lugares el mismo mensaje.</div>
+    </div>
+
+    <div id="matches-container"></div>
+
+    <button class="btn btn-ghost btn-add-match" id="btn-add-match">+ Agregar otra citación al mensaje</button>
+
+    <div class="panel backup-panel">
+      <h2 style="font-size:15px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft);">Respaldo del plantel</h2>
+      <div class="hint" style="margin-top:6px;">Si usás esta ficha como archivo local (sin internet), el guardado automático puede no ser confiable. Copiá un respaldo de vez en cuando y pegalo la próxima vez para no perder el plantel ni las citaciones armadas.</div>
+      <div class="backup-actions">
+        <button class="btn btn-ghost" id="btn-backup-copy">📋 Copiar respaldo</button>
+        <button class="btn btn-ghost" id="btn-backup-toggle">📥 Pegar respaldo</button>
+      </div>
+      <div id="backup-restore-box" class="backup-box" hidden>
+        <textarea id="backup-textarea" placeholder="Pegá acá el texto de un respaldo copiado antes…"></textarea>
+        <div class="backup-actions">
+          <button class="btn btn-pitch" id="btn-backup-restore">Restaurar</button>
+          <button class="btn btn-ghost" id="btn-backup-cancel">Cancelar</button>
+        </div>
+      </div>
+      <span class="copied-flash" id="backup-flash">¡Listo!</span>
+    </div>
+  </div>
+
+  <div class="col-preview">
+    <div class="preview-wrap">
+      <div class="ticket" id="ticket">
+        <div class="ticket-head">
+          <span>Vista previa</span>
+          <span id="head-date-tag">—</span>
+        </div>
+        <div class="ticket-body" id="ticket-body"><!-- filled by JS --></div>
+        <div class="ticket-foot">
+          <button class="btn btn-amber" id="btn-copy">📋 Copiar mensaje para WhatsApp</button>
+          <span class="copied-flash" id="copied-flash">¡Copiado!</span>
+        </div>
+      </div>
+      <div class="hint">El texto copiado conserva los asteriscos y el bloque <code>```…```</code> tal cual los interpreta WhatsApp para negrita y monoespaciado. Para compartir como imagen, tomá una captura de esta ficha.</div>
+    </div>
+  </div>
+</div>
+
+<button class="btn btn-amber fab-copy" id="btn-copy-fab">📋 Copiar mensaje para WhatsApp</button>
+
+<script>
+(function () {
+  var ROSTER_KEY = 'citacion-roster-v2';
+  var MATCHES_KEY = 'citacion-matches-v2';
+  var DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+
+  var roster = [];
+  var matches = [];
+
+  function uid(prefix) { return (prefix || 'x') + Math.random().toString(36).slice(2, 9); }
+
+  function loadJSON(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function saveRoster() {
+    try { localStorage.setItem(ROSTER_KEY, JSON.stringify(roster)); } catch (e) {}
+  }
+  function saveMatches() {
+    try { localStorage.setItem(MATCHES_KEY, JSON.stringify(matches)); } catch (e) {}
+  }
+
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function newMatch(overrides) {
+    var m = { id: uid('m'), fecha: todayISO(), hora: '10:15', lugar: '', maps: '', cambio: false, sel: {} };
+    if (overrides) { for (var k in overrides) m[k] = overrides[k]; }
+    return m;
+  }
+
+  var DEFAULT_ROSTER_NAMES = [
+    'Santino Matías', 'Valentín Tamagnini', 'Valentino Usseglio', 'Benjamin Fernández',
+    'Santino Franco', 'Thiago Maques', 'Felipe Fernández', 'Mateo Ghisini', 'Mateo Vena',
+    'Tobías Rey', 'Benicio Trnka', 'Dante Corradini', 'Teo Moscatelli', 'Bautista Stocker',
+    'Benjamin D’onofrio', 'Juan Martín Giardelli', 'Felipe Saliva', 'Vicente Lavagno',
+    'Siro Villalba', 'Bruno Kiessel', 'Silvestre Dávalos', 'Francisco Deganello',
+    'Rufino Biscopi', 'Salvador Mirko', 'Donato Falcón'
+  ];
+
+  roster = loadJSON(ROSTER_KEY);
+  var loadedMatches = loadJSON(MATCHES_KEY);
+
+  var isFreshSetup = !roster;
+  if (!roster) {
+    roster = DEFAULT_ROSTER_NAMES.map(function (name) { return { id: uid('p'), name: name }; });
+    saveRoster();
+  }
+
+  if (loadedMatches && loadedMatches.length) {
+    matches = loadedMatches;
+  } else if (isFreshSetup) {
+    var g1 = roster.slice(0, 6).map(function (p) { return p.id; });
+    var g2 = roster.slice(6).map(function (p) { return p.id; });
+    var m1 = newMatch({ lugar: 'el Club', hora: '10:15' });
+    g1.forEach(function (id) { m1.sel[id] = { on: true, gk: false }; });
+    var m2 = newMatch({ lugar: 'Banco Provincia', hora: '9:15', maps: 'https://goo.gl/maps/N4i191GTM1YyJRVh6' });
+    g2.forEach(function (id) { m2.sel[id] = { on: true, gk: false }; });
+    var felipe = roster.find(function (p) { return p.name === 'Felipe Fernández'; });
+    if (felipe && m2.sel[felipe.id]) m2.sel[felipe.id].gk = true;
+    matches = [m1, m2];
+    saveMatches();
+  } else {
+    matches = [newMatch()];
+    saveMatches();
+  }
+
+  var el = {
+    newPlayer: document.getElementById('new-player'),
+    btnAdd: document.getElementById('btn-add'),
+    plantelList: document.getElementById('plantel-list'),
+    plantelCount: document.getElementById('plantel-count'),
+    matchesContainer: document.getElementById('matches-container'),
+    btnAddMatch: document.getElementById('btn-add-match'),
+    ticketBody: document.getElementById('ticket-body'),
+    headDateTag: document.getElementById('head-date-tag'),
+    btnCopy: document.getElementById('btn-copy'),
+    btnCopyFab: document.getElementById('btn-copy-fab'),
+    copiedFlash: document.getElementById('copied-flash'),
+    btnBackupCopy: document.getElementById('btn-backup-copy'),
+    btnBackupToggle: document.getElementById('btn-backup-toggle'),
+    backupBox: document.getElementById('backup-restore-box'),
+    backupTextarea: document.getElementById('backup-textarea'),
+    btnBackupRestore: document.getElementById('btn-backup-restore'),
+    btnBackupCancel: document.getElementById('btn-backup-cancel'),
+    backupFlash: document.getElementById('backup-flash')
+  };
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // Rebuilding the roster/match lists replaces their DOM, which would otherwise
+  // reset scroll position and feel like the list "jumps". Save and restore
+  // scroll positions (page + each scrollable list) around any such rebuild.
+  function withScrollPreserved(fn) {
+    var pageY = window.scrollY;
+    var plantelScroll = el.plantelList.scrollTop;
+    var rosterScrolls = {};
+    document.querySelectorAll('.match-roster[data-match-id]').forEach(function (node) {
+      rosterScrolls[node.getAttribute('data-match-id')] = node.scrollTop;
+    });
+
+    fn();
+
+    el.plantelList.scrollTop = plantelScroll;
+    document.querySelectorAll('.match-roster[data-match-id]').forEach(function (node) {
+      var id = node.getAttribute('data-match-id');
+      if (rosterScrolls.hasOwnProperty(id)) node.scrollTop = rosterScrolls[id];
+    });
+    window.scrollTo(window.scrollX, pageY);
+  }
+
+  function addPlayer(name) {
+    name = name.trim();
+    if (!name) return;
+    roster.push({ id: uid('p'), name: name });
+    saveRoster();
+    withScrollPreserved(renderAll);
+  }
+  el.btnAdd.addEventListener('click', function () {
+    addPlayer(el.newPlayer.value);
+    el.newPlayer.value = '';
+    el.newPlayer.focus();
+  });
+  el.newPlayer.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      addPlayer(el.newPlayer.value);
+      el.newPlayer.value = '';
+    }
+  });
+
+  el.btnAddMatch.addEventListener('click', function () {
+    matches.push(newMatch());
+    saveMatches();
+    withScrollPreserved(renderAll);
+  });
+
+  function renderPlantel() {
+    el.plantelList.innerHTML = '';
+    if (roster.length === 0) {
+      var hint = document.createElement('div');
+      hint.className = 'empty-hint';
+      hint.textContent = 'Todavía no hay jugadores. Agregalos una vez y quedan guardados.';
+      el.plantelList.appendChild(hint);
+    }
+    roster.forEach(function (p) {
+      var chip = document.createElement('span');
+      chip.className = 'plantel-chip';
+      chip.textContent = p.name;
+      el.plantelList.appendChild(chip);
+    });
+    el.plantelCount.textContent = roster.length + (roster.length === 1 ? ' jugador' : ' jugadores');
+  }
+
+  // find which match (other than excludeMatchId) has this player selected
+  function takenBy(playerId, excludeMatchId) {
+    for (var i = 0; i < matches.length; i++) {
+      var m = matches[i];
+      if (m.id === excludeMatchId) continue;
+      if (m.sel[playerId] && m.sel[playerId].on) return { match: m, index: i };
+    }
+    return null;
+  }
+
+  function matchLabel(m, index) {
+    return m.lugar ? m.lugar : ('Partido ' + (index + 1));
+  }
+
+  function renderMatches() {
+    el.matchesContainer.innerHTML = '';
+    matches.forEach(function (m, idx) {
+      var panel = document.createElement('div');
+      panel.className = 'panel match-panel';
+
+      var head = document.createElement('div');
+      head.className = 'panel-head';
+      var h2 = document.createElement('h2');
+      h2.innerHTML = '<span class="num">P' + (idx + 1) + '</span> Partido ' + (idx + 1);
+      head.appendChild(h2);
+      if (matches.length > 1) {
+        var rm = document.createElement('button');
+        rm.className = 'remove-match';
+        rm.type = 'button';
+        rm.textContent = 'Quitar esta citación';
+        rm.addEventListener('click', function () {
+          matches = matches.filter(function (x) { return x.id !== m.id; });
+          saveMatches();
+          withScrollPreserved(renderAll);
+        });
+        head.appendChild(rm);
+      }
+      panel.appendChild(head);
+
+      var grid = document.createElement('div');
+      grid.className = 'field-grid';
+      grid.innerHTML =
+        '<div class="field"><label>Fecha</label><input type="date" class="in-fecha"></div>' +
+        '<div class="field"><label>Horario de citación</label><input type="time" class="in-hora"></div>' +
+        '<div class="field full"><label>Cancha / Club (como debe aparecer en el texto)</label><input type="text" class="in-lugar" placeholder="ej: el Club  ·  Banco Provincia"></div>' +
+        '<div class="field full"><label>Ubicación (link de Google Maps, opcional)</label><input type="url" class="in-maps" placeholder="https://goo.gl/maps/..."></div>';
+      panel.appendChild(grid);
+
+      var fecha = grid.querySelector('.in-fecha');
+      var hora = grid.querySelector('.in-hora');
+      var lugar = grid.querySelector('.in-lugar');
+      var maps = grid.querySelector('.in-maps');
+      fecha.value = m.fecha; hora.value = m.hora; lugar.value = m.lugar; maps.value = m.maps;
+      fecha.addEventListener('input', function () { m.fecha = fecha.value; saveMatches(); renderPreview(); });
+      hora.addEventListener('input', function () { m.hora = hora.value; saveMatches(); renderPreview(); });
+      // Only update the live preview while typing — rebuilding the match
+      // panels here (renderMatches) would recreate this very input and kick
+      // the cursor out mid-word. The "ya convocado en <lugar>" tags on other
+      // panels catch up once this field loses focus.
+      lugar.addEventListener('input', function () { m.lugar = lugar.value; saveMatches(); renderPreview(); });
+      lugar.addEventListener('blur', function () { withScrollPreserved(renderMatches); });
+      maps.addEventListener('input', function () { m.maps = maps.value; saveMatches(); renderPreview(); });
+
+      var checkline = document.createElement('label');
+      checkline.className = 'checkline';
+      var cambioChk = document.createElement('input');
+      cambioChk.type = 'checkbox';
+      cambioChk.checked = !!m.cambio;
+      cambioChk.addEventListener('change', function () { m.cambio = cambioChk.checked; saveMatches(); renderPreview(); });
+      var cambioSpan = document.createElement('span');
+      cambioSpan.innerHTML = 'Marcar <strong>“¡Atención! el horario cambió”</strong> al final de esta citación';
+      checkline.appendChild(cambioChk);
+      checkline.appendChild(cambioSpan);
+      panel.appendChild(checkline);
+
+      var subhead = document.createElement('div');
+      subhead.className = 'subhead panel-head';
+      var h3 = document.createElement('h3');
+      h3.textContent = 'Convocados';
+      var selCount = Object.keys(m.sel).filter(function (id) { return m.sel[id].on; }).length;
+      var pill = document.createElement('span');
+      pill.className = 'count-pill';
+      pill.textContent = selCount + (selCount === 1 ? ' convocado' : ' convocados');
+      subhead.appendChild(h3);
+      subhead.appendChild(pill);
+      panel.appendChild(subhead);
+
+      var list = document.createElement('div');
+      list.className = 'match-roster';
+      list.setAttribute('data-match-id', m.id);
+      if (roster.length === 0) {
+        var eh = document.createElement('div');
+        eh.className = 'empty-hint';
+        eh.textContent = 'Agregá jugadores al plantel para poder convocarlos.';
+        list.appendChild(eh);
+      }
+      roster.forEach(function (p) {
+        var taken = takenBy(p.id, m.id);
+        var isOn = !!(m.sel[p.id] && m.sel[p.id].on);
+        var isGk = !!(m.sel[p.id] && m.sel[p.id].gk);
+
+        var row = document.createElement('div');
+        row.className = 'match-row' + (isOn ? ' selected' : '') + (taken ? ' taken' : '');
+
+        var chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = isOn;
+        chk.disabled = !!taken;
+        chk.addEventListener('change', function () {
+          if (!m.sel[p.id]) m.sel[p.id] = { on: false, gk: false };
+          m.sel[p.id].on = chk.checked;
+          saveMatches();
+          withScrollPreserved(renderAll);
+        });
+
+        var nameWrap = document.createElement('div');
+        nameWrap.className = 'name';
+        var nameSpan = document.createElement('span');
+        nameSpan.textContent = p.name;
+        nameWrap.appendChild(nameSpan);
+        if (taken) {
+          var tag = document.createElement('span');
+          tag.className = 'taken-tag';
+          tag.textContent = 'ya convocado en ' + matchLabel(taken.match, taken.index);
+          nameWrap.appendChild(tag);
+        }
+
+        var gk = document.createElement('button');
+        gk.className = 'gk-toggle' + (isGk ? ' active' : '');
+        gk.type = 'button';
+        gk.title = 'Marcar como arquero citado';
+        gk.textContent = '🧤';
+        gk.disabled = !isOn;
+        gk.addEventListener('click', function () {
+          if (!m.sel[p.id]) m.sel[p.id] = { on: true, gk: false };
+          m.sel[p.id].gk = !m.sel[p.id].gk;
+          saveMatches();
+          withScrollPreserved(renderAll);
+        });
+
+        row.appendChild(chk);
+        row.appendChild(nameWrap);
+        row.appendChild(gk);
+        list.appendChild(row);
+      });
+      panel.appendChild(list);
+
+      el.matchesContainer.appendChild(panel);
+    });
+  }
+
+  function formatFecha(iso) {
+    if (!iso) return { display: '—' };
+    var parts = iso.split('-').map(Number);
+    var d = new Date(parts[0], parts[1] - 1, parts[2]);
+    var dia = DIAS[d.getDay()];
+    var short = d.getDate() + '/' + (d.getMonth() + 1);
+    return { display: dia + ' ' + short };
+  }
+  function formatHora(hhmm) {
+    if (!hhmm) return '';
+    var parts = hhmm.split(':');
+    return parseInt(parts[0], 10) + ':' + parts[1];
+  }
+
+  function matchConvocados(m) {
+    return roster.filter(function (p) { return m.sel[p.id] && m.sel[p.id].on; })
+      .map(function (p) { return { name: p.name, gk: m.sel[p.id].gk }; });
+  }
+
+  // Each "island" is one paragraph of the WhatsApp message. Islands are
+  // separated from each other by a blank line; tightly-coupled lines inside
+  // one island (a label and its value, or the CONVOCADOS header + code
+  // block + closing divider) stay glued with a single line break, matching
+  // the model message.
+  function buildMatchIslands(m) {
+    var f = formatFecha(m.fecha);
+    var lugar = m.lugar.trim() || 'el club';
+    var hora = formatHora(m.hora) || '—';
+    var convocados = matchConvocados(m);
+    var islands = [];
+
+    islands.push('🇸🇱*' + f.display + '* 🇸🇱');
+    islands.push('Los siguientes chicos están citados a jugar el partido en *' + lugar + '* ');
+    islands.push('Deben estar a las *' + hora + '*⏰');
+    islands.push('⚠️ *Si alguno llega a faltar, por favor, avisar con antelación*⚠️');
+    if (m.maps.trim()) {
+      islands.push('📍Ubicación: \n' + m.maps.trim());
+    }
+    var rosterLines = convocados.length
+      ? convocados.map(function (p) { return p.name + (p.gk ? ' 🧤' : ''); }).join('\n')
+      : '(sin convocados todavía)';
+    islands.push('———*CONVOCADOS*———\n```' + rosterLines + '```\n———————————————');
+    if (m.cambio) {
+      islands.push('*¡ATENCIÓN! el horario cambió*');
+    }
+    return islands;
+  }
+
+  function buildMessage() {
+    var all = [];
+    matches.forEach(function (m) {
+      all = all.concat(buildMatchIslands(m));
+    });
+    return all.join('\n\n');
+  }
+
+  function renderMatchBlockHTML(m) {
+    var f = formatFecha(m.fecha);
+    var lugar = m.lugar.trim() || 'el club';
+    var hora = formatHora(m.hora) || '—';
+    var convocados = matchConvocados(m);
+
+    var html = '<div class="match-block">';
+    html += '<div class="line">🇸🇱 <b>' + esc(f.display) + '</b> 🇸🇱</div>';
+    html += '<div class="line">Los siguientes chicos están citados a jugar el partido en <b>' + esc(lugar) + '</b></div>';
+    html += '<div class="line">Deben estar a las <b>' + esc(hora) + '</b> ⏰</div>';
+    html += '<div class="line warn">⚠️ Si alguno llega a faltar, por favor, avisar con antelación ⚠️</div>';
+    if (m.maps.trim()) {
+      html += '<div class="line loc">📍 Ubicación:<br>' + esc(m.maps.trim()) + '</div>';
+    }
+    var rosterText = convocados.length
+      ? convocados.map(function (p) { return p.name + (p.gk ? ' 🧤' : ''); }).join('\n')
+      : '(sin convocados todavía)';
+    html += '<div class="line convocados-island">';
+    html += '<div class="ticket-divider">— Convocados —</div>';
+    html += '<div class="roster-block">' + esc(rosterText) + '</div>';
+    html += '</div>';
+    if (m.cambio) {
+      html += '<div class="line change-flag">¡ATENCIÓN! el horario cambió</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderPreview() {
+    var firstDate = matches.length ? formatFecha(matches[0].fecha).display : '—';
+    el.headDateTag.textContent = firstDate;
+
+    var html = '';
+    matches.forEach(function (m, idx) {
+      html += renderMatchBlockHTML(m);
+      if (idx < matches.length - 1) {
+        html += '<div class="ticket-notch-row"><div class="dash"></div></div>';
+      }
+    });
+    el.ticketBody.innerHTML = html || '<div class="empty-hint">Agregá al menos una citación.</div>';
+  }
+
+  function renderAll() {
+    renderPlantel();
+    renderMatches();
+    renderPreview();
+  }
+
+  function copyMessage(sourceBtn) {
+    var text = buildMessage();
+    var originalLabel = sourceBtn ? sourceBtn.textContent : null;
+    function flash() {
+      el.copiedFlash.classList.add('show');
+      setTimeout(function () { el.copiedFlash.classList.remove('show'); }, 1600);
+      if (sourceBtn) {
+        sourceBtn.textContent = '✅ ¡Copiado!';
+        setTimeout(function () { sourceBtn.textContent = originalLabel; }, 1600);
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(flash, function () { fallbackCopy(text, flash); });
+    } else {
+      fallbackCopy(text, flash);
+    }
+  }
+  el.btnCopy.addEventListener('click', function () { copyMessage(el.btnCopy); });
+  if (el.btnCopyFab) {
+    el.btnCopyFab.addEventListener('click', function () { copyMessage(el.btnCopyFab); });
+  }
+
+  function fallbackCopy(text, cb) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  function copyPlainText(text, cb) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(cb, function () { fallbackCopy(text, cb); });
+    } else {
+      fallbackCopy(text, cb);
+    }
+  }
+
+  // --- Backup / restore -----------------------------------------------
+  // Guarding against the file:// storage quirks described to the user:
+  // this lets them copy a plain-text snapshot of the roster + matches and
+  // paste it back in later, independent of whatever localStorage does.
+  if (el.btnBackupCopy) {
+    el.btnBackupCopy.addEventListener('click', function () {
+      var payload = JSON.stringify({ v: 2, roster: roster, matches: matches });
+      copyPlainText(payload, function () {
+        el.backupFlash.classList.add('show');
+        setTimeout(function () { el.backupFlash.classList.remove('show'); }, 1800);
+      });
+    });
+  }
+  if (el.btnBackupToggle) {
+    el.btnBackupToggle.addEventListener('click', function () {
+      el.backupBox.hidden = !el.backupBox.hidden;
+      if (!el.backupBox.hidden) el.backupTextarea.focus();
+    });
+  }
+  if (el.btnBackupCancel) {
+    el.btnBackupCancel.addEventListener('click', function () {
+      el.backupBox.hidden = true;
+      el.backupTextarea.value = '';
+    });
+  }
+  if (el.btnBackupRestore) {
+    el.btnBackupRestore.addEventListener('click', function () {
+      var raw = el.backupTextarea.value.trim();
+      if (!raw) return;
+      var parsed;
+      try { parsed = JSON.parse(raw); } catch (e) {
+        alert('Ese texto no parece un respaldo válido. Pegá el texto completo que copiaste con "Copiar respaldo".');
+        return;
+      }
+      if (!parsed || !Array.isArray(parsed.roster) || !Array.isArray(parsed.matches)) {
+        alert('Ese texto no parece un respaldo válido. Pegá el texto completo que copiaste con "Copiar respaldo".');
+        return;
+      }
+      roster = parsed.roster;
+      matches = parsed.matches;
+      saveRoster();
+      saveMatches();
+      el.backupBox.hidden = true;
+      el.backupTextarea.value = '';
+      withScrollPreserved(renderAll);
+      el.backupFlash.classList.add('show');
+      setTimeout(function () { el.backupFlash.classList.remove('show'); }, 1800);
+    });
+  }
+
+  renderAll();
+})();
+</script>
+
+</body>
+</html>

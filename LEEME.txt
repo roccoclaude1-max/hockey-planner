@@ -1,0 +1,14 @@
+HOCKEY PLANNER
+==============
+Abrí "index.html" con doble clic (Chrome recomendado). No necesita instalación ni internet
+(salvo las fuentes y el convertidor de video de la Pizarra).
+
+Los datos se guardan solos en el navegador. Hacé respaldos desde Configuración > Respaldo de datos.
+
+Planilla del día: en Planner, abrí una sesión y tocá "Planilla del día". Imprime el resumen y una ficha por
+ejercicio con todos sus datos, el diagrama y, al lado, un QR para ver el video. El QR usa el link de la
+publicación de Instagram del ejercicio; si publicás la app en internet, cargá su dirección en
+Configuración > General y los QR apuntarán a los videos guardados.
+
+Celular: la app se adapta a pantallas chicas (menú lateral, modales a pantalla completa, botones para subir/bajar ejercicios).
+Carpeta "originales": copias intactas de tus dos HTML (citaciones y pizarra).
