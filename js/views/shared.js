@@ -223,6 +223,21 @@
     Store.state.exercises.forEach((e) => { const x = e.sourceId && by[e.sourceId]; if (x && !e.image) { e.image = x.image; n++; } });
     if (n) Store.save(); return n;
   };
+  Shared.dedupeExercises = function () {
+    const ex = Store.state.exercises || []; const groups = {};
+    ex.forEach((e) => { if (e.sourceId) (groups[e.sourceId] = groups[e.sourceId] || []).push(e); });
+    const remap = {}; const drop = new Set();
+    Object.keys(groups).forEach((k) => {
+      const g = groups[k]; if (g.length < 2) return;
+      g.sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || (a.created || 0) - (b.created || 0));
+      for (let i = 1; i < g.length; i++) { remap[g[i].id] = g[0].id; drop.add(g[i].id); if (g[i].fav) g[0].fav = true; }
+    });
+    if (!drop.size) return 0;
+    Store.state.exercises = ex.filter((e) => !drop.has(e.id));
+    const fix = (o) => { if (!o || typeof o !== 'object') return; Object.keys(o).forEach((k) => { const v = o[k]; if (typeof v === 'string') { if (remap[v] && k !== 'id') o[k] = remap[v]; } else fix(v); }); };
+    ['sessions', 'events', 'weekPlans', 'notes', 'reminders'].forEach((k) => fix(Store.state[k]));
+    Store.save(); return drop.size;
+  };
   Shared.importExtras = function () {
     const done = Store.state.settings.extrasImportados = Store.state.settings.extrasImportados || []; let n = 0;
     (window.EJERCICIOS_EXTRA || []).concat(window.EJERCICIOS_VIDEOS || []).concat(window.EJERCICIOS_INSTAGRAM || []).concat(window.EJERCICIOS_CURSO_DRIVE || []).forEach((x) => { if (done.indexOf(x.sourceId) >= 0) return; Store.state.exercises.push(Object.assign({}, JSON.parse(JSON.stringify(x)), { id: U.uid('e'), created: Date.now(), updated: Date.now() })); done.push(x.sourceId); n++; });
