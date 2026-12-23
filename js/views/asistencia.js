@@ -147,6 +147,11 @@
 
   Views.asistencia = {
     render(el, params) {
+      const hq = new URLSearchParams((location.hash.split('?')[1]) || '');
+      if (hq.get('fecha') || hq.get('cat') || hq.get('tab')) {
+        if (hq.get('fecha')) date = hq.get('fecha'); if (hq.get('cat') && S().categories.some((c) => c.id === hq.get('cat'))) catId = hq.get('cat'); if (hq.get('tab')) tab = hq.get('tab');
+        history.replaceState(null, '', location.pathname + location.search + '#asistencia');
+      }
       ensureCat(); if (params && params.tab) tab = params.tab;
       const draw = () => { el.innerHTML = head(el) + (tab === 'asistencia' ? viewAsistencia() : tab === 'plantel' ? viewPlantel() : tab === 'faltas' ? viewFaltas() : viewEquipos()); };
       draw();

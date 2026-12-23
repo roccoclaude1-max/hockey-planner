@@ -204,6 +204,12 @@
     try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }).replace('<svg', `<svg width="${px || 96}" height="${px || 96}"`); } catch (err) { return ''; }
   };
   const dsec = (t, v, ordered) => { if (!v || (Array.isArray(v) && !v.length)) return ''; const body = Array.isArray(v) ? `<${ordered ? 'ol' : 'ul'}>${v.map((x) => `<li>${U.esc(x)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>` : `<div class="pre">${U.esc(v)}</div>`; return `<div class="dx-s${Array.isArray(v) ? '' : ' inl'}"><h4>${t}</h4>${body}</div>`; };
+  Shared.attendanceQr = function (s) {
+    const base = ((Store.state.settings.baseUrl || 'https://roccoclaude1-max.github.io/hockey-planner').trim()).replace(/\/+$/, '');
+    const url = base + '/#asistencia?tab=asistencia&fecha=' + encodeURIComponent(s.date || '') + (s.categoryId ? '&cat=' + encodeURIComponent(s.categoryId) : '');
+    const qr = Shared.qrSvg(url, 96); if (!qr) return '';
+    return `<div style="display:flex;align-items:center;gap:12px;margin-top:12px;break-inside:avoid;border:1px solid #b9c9bf;border-radius:10px;padding:8px 12px">${qr}<div><b>Tomar asistencia</b><div style="color:#4a5d52;font-size:11px">Escaneá este QR para abrir la asistencia de esta clase${s.date ? ' (' + U.fmtDate(s.date) + ')' : ''}.</div></div></div>`;
+  };
   Shared.dayPrint = function (s) {
     const set = Store.state.settings; let n = 0, tot = 0;
     const sheets = (s.blocks || []).map((b) => (b.items || []).map((it) => {
@@ -223,7 +229,7 @@
       ${s.generalObjective ? `<h2>Objetivo del día</h2><p>${U.esc(s.generalObjective)}</p>` : ''}
       <h2>Resumen</h2><table><thead><tr><th>Bloque</th><th>Ejercicios</th><th></th></tr></thead><tbody>${resumen || '<tr><td colspan="3">Sin bloques</td></tr>'}</tbody></table>
       ${mats.length ? `<h2>Materiales a llevar</h2><p>${mats.map((m) => '☐ ' + U.esc(m)).join(' &nbsp; ')}</p>` : ''}
-      <h2>Ejercicios</h2>${sheets || '<i>Sin ejercicios</i>'}${s.observations ? `<h2>Observaciones</h2><p class="pre">${U.esc(s.observations)}</p>` : ''}<h2>Notas del entrenamiento</h2><div class="dx-lines"></div>`);
+      <h2>Ejercicios</h2>${sheets || '<i>Sin ejercicios</i>'}${s.observations ? `<h2>Observaciones</h2><p class="pre">${U.esc(s.observations)}</p>` : ''}<h2>Notas del entrenamiento</h2><div class="dx-lines"></div>${Shared.attendanceQr(s)}`);
   };
   Shared.attachCourseImages = function () {
     const by = {}; (window.EJERCICIOS_CURSO || []).forEach((x) => { by[x.sourceId] = x; }); let n = 0;
