@@ -203,7 +203,7 @@
     if (!text || typeof qrcode !== 'function') return '';
     try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }).replace('<svg', `<svg width="${px || 96}" height="${px || 96}"`); } catch (err) { return ''; }
   };
-  const dsec = (t, v, ordered) => { if (!v || (Array.isArray(v) && !v.length)) return ''; const body = Array.isArray(v) ? `<${ordered ? 'ol' : 'ul'}>${v.map((x) => `<li>${U.esc(x)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>` : `<div class="pre">${U.esc(v)}</div>`; return `<div class="dx-s"><h4>${t}</h4>${body}</div>`; };
+  const dsec = (t, v, ordered) => { if (!v || (Array.isArray(v) && !v.length)) return ''; const body = Array.isArray(v) ? `<${ordered ? 'ol' : 'ul'}>${v.map((x) => `<li>${U.esc(x)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>` : `<div class="pre">${U.esc(v)}</div>`; return `<div class="dx-s${Array.isArray(v) ? '' : ' inl'}"><h4>${t}</h4>${body}</div>`; };
   Shared.dayPrint = function (s) {
     const set = Store.state.settings; let n = 0, tot = 0;
     const sheets = (s.blocks || []).map((b) => (b.items || []).map((it) => {

@@ -221,7 +221,7 @@
   const Print = {
     wrap(title, subtitle, bodyHtml) {
       const s = Store.state.settings;
-      return `<div class="pdoc"><div class="ph"><div><h1>${U.esc(title)}</h1><div style="color:#4a5d52">${U.esc(subtitle || '')}</div></div><div class="meta">${U.esc(s.club || 'Hockey sobre césped')}<br>${U.esc(s.coach || '')}</div></div>${bodyHtml}<div class="foot">Generado el ${U.fmtDateLong(U.todayISO())} · Hockey Planner</div></div>`;
+      return `<div class="pdoc"><div class="ph"><div><h1>${U.esc(title)}</h1><div style="color:#4a5d52">${U.esc(subtitle || '')}</div></div><div class="meta">${U.esc(s.club || 'Hockey sobre césped')}<br>${U.esc(s.coach || '')}</div></div>${bodyHtml}</div>`;
     },
     preview(title, html) {
       UI.modal({
@@ -229,8 +229,9 @@
         actions: [{ label: 'Cerrar', cls: 'ghost' }, { label: icon('print', 16) + ' Imprimir / Guardar PDF', onClick: () => { Print.now(html); return false; } }],
       });
     },
+    frame(html) { return '<table class="pg"><thead><tr><td><div class="pg-sp"></div></td></tr></thead><tbody><tr><td class="pg-c">' + html + '</td></tr></tbody><tfoot><tr><td><div class="pg-sp"></div></td></tr></tfoot></table>'; },
     now(html) {
-      const root = document.getElementById('print-root'); root.innerHTML = html;
+      const root = document.getElementById('print-root'); root.innerHTML = Print.frame(html);
       const done = () => { root.innerHTML = ''; window.removeEventListener('afterprint', done); };
       window.addEventListener('afterprint', done);
       setTimeout(() => window.print(), 120);
