@@ -329,3 +329,23 @@ video{max-width:100%}
   .pk-row .list-item>div:not(.pk-th){flex:1 0 calc(100% - 92px)!important;min-width:0}
   .pk-row .list-item .btn{flex:1 1 40%;justify-content:center;order:3}
 }
+
+/* planilla del día compacta: 2 a 3 ejercicios por hoja */
+.pdoc .dx{margin:6px 0;padding:6px 8px;border-radius:8px;font-size:10.5px;line-height:1.3}
+.pdoc .dx-h{margin-bottom:4px;gap:8px}
+.pdoc .dx-n{width:22px;height:22px;font-size:12px}
+.pdoc .dx-t b{font-size:12.5px}.pdoc .dx-t small{font-size:9.5px}
+.pdoc .dx-k{gap:5px}.pdoc .dx-k span{padding:1px 6px;font-size:10px}.pdoc .dx-k small{font-size:8px}
+.pdoc .dx-media{gap:8px;margin-bottom:4px}
+.pdoc .dx-media img{max-height:125px;max-width:calc(100% - 92px)!important}
+.pdoc .dx-media img:only-child{max-width:100%!important}
+.pdoc .dx-qr{width:84px}.pdoc .dx-qr svg{width:80px!important;height:80px!important}.pdoc .dx-qr small{font-size:8px}
+.pdoc .dx-d{column-gap:12px}.pdoc .dx-s{margin:0 0 4px}.pdoc .dx-s h4{font-size:8.5px}
+.pdoc .dx-s ul,.pdoc .dx-s ol{padding-left:14px}
+.pdoc .dx-r{margin-top:3px;padding-top:2px}.pdoc .dx-r i{height:12px}
+.pdoc .dx-lines{height:110px}
+.pdoc .dx{font-size:9.6px;line-height:1.25;padding:5px 7px;margin:5px 0}
+.pdoc .dx-media img{max-height:100px;max-width:calc(100% - 78px)!important}
+.pdoc .dx-qr{width:72px}.pdoc .dx-qr svg{width:68px!important;height:68px!important}
+.pdoc .dx-s{margin:0 0 3px}.pdoc .dx-s li{margin:0}
+.pdoc .dx-d{columns:2}
