@@ -172,7 +172,7 @@
   Shared.exerciseQr = function (e, px) {
     if (!e) return { qr: '', cap: '' };
     const link = Shared.videoLink(e); let qr = link ? Shared.qrSvg(link, px || 104) : ''; let cap = 'Escaneá para ver el video';
-    if (!qr) { const tx = [e.name, e.objective ? 'Objetivo: ' + e.objective : '', (e.steps || []).length ? 'Pasos: ' + e.steps.map((x, i) => (i + 1) + ') ' + x).join(' ') : ''].filter(Boolean).join('\n').slice(0, 260); qr = Shared.qrSvg(tx, px || 104); cap = 'Escaneá para leer la consigna (sin video)'; }
+    if (!qr && e.id) { const base = ((Store.state.settings.baseUrl || 'https://roccoclaude1-max.github.io/hockey-planner').trim()).replace(/\/+$/, ''); qr = Shared.qrSvg(base + '/#biblioteca?open=' + encodeURIComponent(e.sourceId || e.id), px || 104); cap = 'Escaneá para ver la consigna del ejercicio'; }
     return { qr, cap };
   };
   Shared.sessionPrint = function (s) {

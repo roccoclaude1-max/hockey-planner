@@ -9,7 +9,7 @@ window.Views=window.Views||{};
 const App={current:null,params:{},
  go(name,params){ App.params=params||{}; const h='#'+name; if(location.hash!==h){ App._p=App.params; location.hash=h; } else App.render(); },
  render(){
-  const name=(location.hash||'#inicio').slice(1).split('?')[0]; const v=Views[name]||Views.inicio; App.current=Views[name]?name:'inicio';
+  const name=(location.hash||'#inicio').slice(1).split('?')[0]; { const q=new URLSearchParams((location.hash.split('?')[1])||''); if(q.get('open')){ const k=q.get('open'); const ex=(Store.state.exercises||[]).find(x=>x.id===k||x.sourceId===k); App._p=Object.assign({},App._p,{open:ex?ex.id:k}); App.params=App._p; } } const v=Views[name]||Views.inicio; App.current=Views[name]?name:'inicio';
   document.querySelectorAll('#sidebar .nav a').forEach(a=>a.classList.toggle('active',a.dataset.v===App.current));
   document.getElementById('sidebar').classList.remove('open');
   const view=document.getElementById('view'), mods=document.getElementById('modules');
