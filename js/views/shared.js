@@ -169,11 +169,18 @@
   };
 
   /* ---- Documento imprimible de sesión ---- */
+  Shared.exerciseQr = function (e, px) {
+    if (!e) return { qr: '', cap: '' };
+    const link = Shared.videoLink(e); let qr = link ? Shared.qrSvg(link, px || 104) : ''; let cap = 'Escaneá para ver el video';
+    if (!qr) { const tx = [e.name, e.objective ? 'Objetivo: ' + e.objective : '', (e.steps || []).length ? 'Pasos: ' + e.steps.map((x, i) => (i + 1) + ') ' + x).join(' ') : ''].filter(Boolean).join('\n').slice(0, 260); qr = Shared.qrSvg(tx, px || 104); cap = 'Escaneá para leer la consigna (sin video)'; }
+    return { qr, cap };
+  };
   Shared.sessionPrint = function (s) {
     const blocks = (s.blocks || []).map((b) => {
       const items = (b.items || []).map((it) => {
         const e = it.exerciseId ? Store.get('exercises', it.exerciseId) : null; const f = e ? Shared.figureDataURL(e) : '';
-        return `<div style="margin:6px 0;break-inside:avoid"><b>${U.esc(it.name || (e && e.name) || 'Ejercicio')}</b> · ${it.duration || 0} min${e && e.players ? ' · ' + U.esc(e.players) + ' jug.' : ''}${e && e.objective ? `<div>Objetivo: ${U.esc(e.objective)}</div>` : ''}${e && e.organization ? `<div>Organización: ${U.esc(e.organization)}</div>` : ''}${e && e.steps && e.steps.length ? `<ol>${e.steps.map((x) => `<li>${U.esc(x)}</li>`).join('')}</ol>` : e && e.description ? `<div>${U.esc(e.description)}</div>` : ''}${e && e.cues ? `<div><i>Indicaciones:</i> ${U.esc(e.cues)}</div>` : ''}${it.notes ? `<div><i>Nota:</i> ${U.esc(it.notes)}</div>` : ''}${f ? `<img src="${f}" style="max-height:170px">` : ''}</div>`;
+        const q = Shared.exerciseQr(e, 92); const qbox = q.qr ? `<div style="float:right;margin:0 0 6px 12px;text-align:center;width:104px;font-size:8.5px;line-height:1.15;color:#444">${q.qr}<div>${q.cap}</div></div>` : '';
+        return `<div style="margin:6px 0;break-inside:avoid;overflow:hidden">${qbox}<b>${U.esc(it.name || (e && e.name) || 'Ejercicio')}</b> · ${it.duration || 0} min${e && e.players ? ' · ' + U.esc(e.players) + ' jug.' : ''}${e && e.objective ? `<div>Objetivo: ${U.esc(e.objective)}</div>` : ''}${e && e.organization ? `<div>Organización: ${U.esc(e.organization)}</div>` : ''}${e && e.steps && e.steps.length ? `<ol>${e.steps.map((x) => `<li>${U.esc(x)}</li>`).join('')}</ol>` : e && e.description ? `<div>${U.esc(e.description)}</div>` : ''}${e && e.cues ? `<div><i>Indicaciones:</i> ${U.esc(e.cues)}</div>` : ''}${it.notes ? `<div><i>Nota:</i> ${U.esc(it.notes)}</div>` : ''}${f ? `<img src="${f}" style="max-height:170px">` : ''}</div>`;
       }).join('');
       return `<div class="pb"><h3><span>${U.esc(b.name)}</span><span>${U.sum((b.items || []).map((i) => i.duration))} min</span></h3>${items || '<i>Sin ejercicios</i>'}</div>`;
     }).join('');
