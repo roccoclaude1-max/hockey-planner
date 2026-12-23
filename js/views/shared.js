@@ -169,10 +169,15 @@
   };
 
   /* ---- Documento imprimible de sesión ---- */
+  Shared.baseUrl = function () {
+    const d = 'https://roccoclaude1-max.github.io/hockey-planner';
+    const u = String((Store.state.settings && Store.state.settings.baseUrl) || '').trim().replace(/\/+$/, '');
+    return /^https:\/\/[^\s/]+\.[^\s/]+/i.test(u) && !/localhost|127\.|192\.168\.|\.local\b/i.test(u) ? u : d;
+  };
   Shared.exerciseQr = function (e, px) {
     if (!e) return { qr: '', cap: '' };
     const link = Shared.videoLink(e); let qr = link ? Shared.qrSvg(link, px || 104) : ''; let cap = 'Escaneá para ver el video';
-    if (!qr && e.id) { const base = ((Store.state.settings.baseUrl || 'https://roccoclaude1-max.github.io/hockey-planner').trim()).replace(/\/+$/, ''); qr = Shared.qrSvg(base + '/#biblioteca?open=' + encodeURIComponent(e.sourceId || e.id), px || 104); cap = 'Escaneá para ver la consigna del ejercicio'; }
+    if (!qr && e.id) { const base = Shared.baseUrl(); qr = Shared.qrSvg(base + '/#biblioteca?open=' + encodeURIComponent(e.sourceId || e.id), px || 104); cap = 'Escaneá para ver la consigna del ejercicio'; }
     return { qr, cap };
   };
   Shared.sessionPrint = function (s) {
@@ -194,7 +199,7 @@
   Shared.videoLink = function (e) {
     if (!e) return '';
     if (e.videoUrl) return e.videoUrl;
-    const base = ((Store.state.settings.baseUrl || 'https://roccoclaude1-max.github.io/hockey-planner').trim()).replace(/\/+$/, '');
+    const base = Shared.baseUrl();
     if (e.video && base) return base + '/' + e.video;
     const m = String(e.source || '').match(/https?:\/\/(?:www\.)?instagram\.com\/\S+/); if (m) return m[0];
     return '';
@@ -205,7 +210,7 @@
   };
   const dsec = (t, v, ordered) => { if (!v || (Array.isArray(v) && !v.length)) return ''; const body = Array.isArray(v) ? `<${ordered ? 'ol' : 'ul'}>${v.map((x) => `<li>${U.esc(x)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>` : `<div class="pre">${U.esc(v)}</div>`; return `<div class="dx-s${Array.isArray(v) ? '' : ' inl'}"><h4>${t}</h4>${body}</div>`; };
   Shared.attendanceQr = function (s) {
-    const base = ((Store.state.settings.baseUrl || 'https://roccoclaude1-max.github.io/hockey-planner').trim()).replace(/\/+$/, '');
+    const base = Shared.baseUrl();
     const url = base + '/#asistencia?tab=asistencia&fecha=' + encodeURIComponent(s.date || '') + (s.categoryId ? '&cat=' + encodeURIComponent(s.categoryId) : '');
     const qr = Shared.qrSvg(url, 96); if (!qr) return '';
     return `<div style="display:flex;align-items:center;gap:12px;margin-top:12px;break-inside:avoid;border:1px solid #b9c9bf;border-radius:10px;padding:8px 12px">${qr}<div><b>Tomar asistencia</b><div style="color:#4a5d52;font-size:11px">Escaneá este QR para abrir la asistencia de esta clase${s.date ? ' (' + U.fmtDate(s.date) + ')' : ''}.</div></div></div>`;
