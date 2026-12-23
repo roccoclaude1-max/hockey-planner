@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script>
+/* auto-actualizacion: si el index.html guardado en el navegador esta viejo, lo refresca una vez */
+(function(){try{var m=(document.documentElement.innerHTML.match(/v=(2026\d+\w*)/)||[])[1];if(!m||!/^https?:/.test(location.protocol))return;
+fetch(location.pathname+'?chk='+Date.now(),{cache:'reload'}).then(function(r){return r.text()}).then(function(t){var n=(t.match(/v=(2026\d+\w*)/)||[])[1];
+if(n&&n!==m&&!sessionStorage.getItem('hp_reloaded_'+n)){sessionStorage.setItem('hp_reloaded_'+n,'1');location.reload();}}).catch(function(){});}catch(e){}})();
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14532d">
@@ -11,7 +18,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Hockey Planner · Planificación para entrenadores</title>
-<link rel="stylesheet" href="css/styles.css?v=20261222n">
+<link rel="stylesheet" href="css/styles.css?v=20261222o">
 </head>
 <body>
 <div id="app">
@@ -28,27 +35,27 @@
   </div>
 </div>
 <div id="modal-root"></div><div id="toast-root"></div><div id="print-root"></div>
-<script src="js/gate.js?v=20261222n"></script>
-<script src="js/qrcode.js?v=20261222n"></script>
-<script src="js/core.js?v=20261222n"></script>
-<script src="js/ejercicios-curso.js?v=20261222n"></script>
-<script src="js/ejercicios-extra.js?v=20261222n"></script>
-<script src="js/ejercicios-videos.js?v=20261222n"></script>
-<script src="js/ejercicios-instagram.js?v=20261222n"></script>
-<script src="js/ejercicios-curso-drive.js?v=20261222n"></script>
-<script src="js/embedded-citaciones.js?v=20261222n"></script>
-<script src="js/embedded-pizarra.js?v=20261222n"></script>
-<script src="js/views/shared.js?v=20261222n"></script>
-<script src="js/views/inicio.js?v=20261222n"></script>
-<script src="js/views/categorias.js?v=20261222n"></script>
-<script src="js/views/biblioteca.js?v=20261222n"></script>
-<script src="js/views/planner.js?v=20261222n"></script>
-<script src="js/views/calendario.js?v=20261222n"></script>
-<script src="js/views/modulos.js?v=20261222n"></script>
-<script src="js/views/historial.js?v=20261222n"></script>
-<script src="js/views/notas.js?v=20261222n"></script>
-<script src="js/views/asistencia.js?v=20261222n"></script>
-<script src="js/views/config.js?v=20261222n"></script>
-<script src="js/app.js?v=20261222n"></script>
+<script src="js/gate.js?v=20261222o"></script>
+<script src="js/qrcode.js?v=20261222o"></script>
+<script src="js/core.js?v=20261222o"></script>
+<script src="js/ejercicios-curso.js?v=20261222o"></script>
+<script src="js/ejercicios-extra.js?v=20261222o"></script>
+<script src="js/ejercicios-videos.js?v=20261222o"></script>
+<script src="js/ejercicios-instagram.js?v=20261222o"></script>
+<script src="js/ejercicios-curso-drive.js?v=20261222o"></script>
+<script src="js/embedded-citaciones.js?v=20261222o"></script>
+<script src="js/embedded-pizarra.js?v=20261222o"></script>
+<script src="js/views/shared.js?v=20261222o"></script>
+<script src="js/views/inicio.js?v=20261222o"></script>
+<script src="js/views/categorias.js?v=20261222o"></script>
+<script src="js/views/biblioteca.js?v=20261222o"></script>
+<script src="js/views/planner.js?v=20261222o"></script>
+<script src="js/views/calendario.js?v=20261222o"></script>
+<script src="js/views/modulos.js?v=20261222o"></script>
+<script src="js/views/historial.js?v=20261222o"></script>
+<script src="js/views/notas.js?v=20261222o"></script>
+<script src="js/views/asistencia.js?v=20261222o"></script>
+<script src="js/views/config.js?v=20261222o"></script>
+<script src="js/app.js?v=20261222o"></script>
 </body>
 </html>
