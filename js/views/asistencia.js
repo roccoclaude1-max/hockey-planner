@@ -89,7 +89,7 @@
     const cs = S().categories;
     return `<div class="page-head"><div><h1>Asistencia y equipos</h1><p>Tomá asistencia, cargá tu plantel y armá equipos parejos según las posiciones.</p></div>
     <div class="actions">${cs.length ? `<select id="as-cat" style="min-width:170px">${UI.catOpts(catId)}</select>` : '<span class="muted small">Sin categorías: el plantel queda general</span>'}</div></div>
-    <div class="tabs">${[['asistencia', 'Asistencia'], ['equipos', 'Armar equipos'], ['plantel', 'Plantel']].map((t) => `<button data-tab="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div>`;
+    <div class="tabs">${[['asistencia', 'Asistencia'], ['equipos', 'Armar equipos'], ['faltas', 'Faltas'], ['plantel', 'Plantel']].map((t) => `<button data-tab="${t[0]}" class="${tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div>`;
   }
   function viewAsistencia() {
     const pl = players(); if (!pl.length) return UI.empty('users', 'Todavía no hay jugadores/as en esta categoría', 'Cargá tu plantel para poder tomar asistencia.', '<br><button class="btn" data-go-tab="plantel">' + UI.icon('plus', 16) + ' Cargar plantel</button>');
@@ -103,6 +103,24 @@
       ${pl.map((p) => `<div class="list-item"><div style="flex:1;min-width:0"><b>${U.esc(p.name)}</b>${p.number ? ` <span class="muted small">#${U.esc(p.number)}</span>` : ''}<div class="small muted">${(p.positions || []).map((x) => POSL[x]).join(' · ') || 'Sin posición'}${hist(p) ? ' · Asistencia ' + hist(p) : ''}</div></div>
       <div class="row" style="gap:4px">${STATUS.map((s) => `<button class="btn sm ${marks[p.id] === s[0] ? '' : 'ghost'}" title="${s[1]}" data-mark="${s[0]}" data-id="${p.id}" style="min-width:38px;justify-content:center">${s[2]}</button>`).join('')}</div></div>`).join('')}
       <p class="muted small" style="margin-top:10px">P = presente · T = llegó tarde (cuenta como presente) · J = ausencia justificada · A = ausente</p></div>`;
+  }
+  function faltasData() {
+    const recs = S().attendance.filter((x) => (x.categoryId || '') === catId).sort((a, b) => a.date.localeCompare(b.date));
+    const rows = players().map((p) => {
+      const c = { p: 0, t: 0, j: 0, a: 0 }; recs.forEach((r) => { const m = r.marks[p.id]; if (m) c[m]++; });
+      const tot = c.p + c.t + c.j + c.a; return { p, c, tot, falt: c.a + c.j, pct: tot ? Math.round(((c.p + c.t) / tot) * 100) : null };
+    });
+    return { recs, rows };
+  }
+  function viewFaltas() {
+    const pl = players(); if (!pl.length) return UI.empty('users', 'Todavía no hay jugadores/as en esta categoría', 'Cargá tu plantel y tomá asistencia para ver las faltas.', '<br><button class="btn" data-go-tab="plantel">' + UI.icon('plus', 16) + ' Cargar plantel</button>');
+    const { recs, rows } = faltasData(); const sort = viewFaltas.sort || 'nombre';
+    if (sort === 'faltas') rows.sort((a, b) => b.c.a - a.c.a || b.falt - a.falt); else if (sort === 'pct') rows.sort((a, b) => (a.pct == null) - (b.pct == null) || a.pct - b.pct);
+    const cls = { p: 'chip', t: 'chip warn', j: 'chip blue', a: 'chip gray' };
+    return `<div class="card"><div class="card-h"><h2>Faltas por jugadora (${recs.length} ${recs.length === 1 ? 'clase' : 'clases'} registradas)</h2><div class="row"><label class="f" style="margin:0">Ordenar</label><select id="fa-s" style="width:auto"><option value="nombre" ${sort === 'nombre' ? 'selected' : ''}>Por nombre</option><option value="faltas" ${sort === 'faltas' ? 'selected' : ''}>Más ausencias primero</option><option value="pct" ${sort === 'pct' ? 'selected' : ''}>Menor asistencia primero</option></select><button class="btn ghost sm" data-a="copyf">${UI.icon('copy', 14)} Copiar</button><button class="btn ghost sm" data-a="printf">${UI.icon('print', 14)} Imprimir</button></div></div>
+      ${recs.length ? `<div style="overflow:auto"><table class="tbl" style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left"><th style="padding:6px">Jugadora</th><th>Clases</th><th>Presente</th><th>Tarde</th><th>Justificó</th><th>Ausente</th><th>Asistencia</th></tr></thead><tbody>${rows.map((r) => `<tr style="border-top:1px solid var(--line)"><td style="padding:8px 6px"><b>${U.esc(r.p.name)}</b></td><td>${r.tot}</td><td>${r.c.p}</td><td>${r.c.t}</td><td>${r.c.j}</td><td><b style="color:${r.c.a ? 'var(--danger)' : 'inherit'}">${r.c.a}</b></td><td>${r.pct == null ? '—' : r.pct + '%'}</td></tr>`).join('')}</tbody></table></div>
+      <h3 style="margin:18px 0 6px">Detalle por fecha</h3><div style="overflow:auto"><table class="tbl" style="border-collapse:collapse;font-size:13px"><thead><tr><th style="padding:4px 8px;text-align:left;position:sticky;left:0;background:#fff">Jugadora</th>${recs.map((r) => `<th style="padding:4px 6px;white-space:nowrap">${U.fmtDate(r.date)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr style="border-top:1px solid var(--line)"><td style="padding:4px 8px;white-space:nowrap;position:sticky;left:0;background:#fff">${U.esc(r.p.name)}</td>${recs.map((x) => { const m = x.marks[r.p.id]; return `<td style="text-align:center;padding:3px 6px">${m ? `<span class="${cls[m]}" style="min-width:22px;justify-content:center">${m.toUpperCase()}</span>` : '<span class="faint">·</span>'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="muted small" style="margin-top:8px">P = presente · T = tarde · J = justificó · A = ausente. “·” = sin marcar. La asistencia cuenta presente + tarde.</p>` : '<p class="muted">Todavía no hay asistencia registrada. Tomala en la pestaña “Asistencia”.</p>'}</div>`;
   }
   function viewPlantel() {
     const pl = players();
@@ -128,13 +146,14 @@
   Views.asistencia = {
     render(el, params) {
       ensureCat(); if (params && params.tab) tab = params.tab;
-      const draw = () => { el.innerHTML = head(el) + (tab === 'asistencia' ? viewAsistencia() : tab === 'plantel' ? viewPlantel() : viewEquipos()); };
+      const draw = () => { el.innerHTML = head(el) + (tab === 'asistencia' ? viewAsistencia() : tab === 'plantel' ? viewPlantel() : tab === 'faltas' ? viewFaltas() : viewEquipos()); };
       draw();
       const redraw = () => { const y = window.scrollY; draw(); window.scrollTo(0, y); };
       el.onchange = (ev) => {
         const t = ev.target;
         if (t.id === 'as-cat') { catId = t.value; viewEquipos.sel = null; redraw(); }
         else if (t.id === 'as-date') { date = t.value || U.todayISO(); viewEquipos.sel = null; redraw(); }
+        else if (t.id === 'fa-s') { viewFaltas.sort = t.value; redraw(); }
         else if (t.id === 'eq-n') viewEquipos.n = Number(t.value);
         else if (t.id === 'eq-m') viewEquipos.m = t.value;
         else if (t.classList.contains('eq-p')) viewEquipos.sel = [...el.querySelectorAll('.eq-p:checked')].map((x) => x.value);
@@ -155,6 +174,11 @@
           const txt = `Asistencia ${UI.catName(catId)} · ${U.fmtDate(date)}\nPresentes (${g('p').length + g('t').length}): ${g('p').concat(g('t')).join(', ') || '—'}\nAusentes (${g('a').length}): ${g('a').join(', ') || '—'}\nJustificaron (${g('j').length}): ${g('j').join(', ') || '—'}`;
           try { await navigator.clipboard.writeText(txt); UI.toast('Resumen copiado'); } catch (e) { UI.toast('No se pudo copiar', 'err'); }
         } else if (a === 'toteams') { viewEquipos.sel = null; tab = 'equipos'; redraw(); }
+        else if (a === 'copyf' || a === 'printf') {
+          const { recs, rows } = faltasData(); const L = rows.map((r) => `${r.p.name}: ${r.c.a} ausente${r.c.a === 1 ? '' : 's'}, ${r.c.j} justificada${r.c.j === 1 ? '' : 's'}, ${r.c.t} tarde (${r.pct == null ? '—' : r.pct + '%'})`);
+          if (a === 'copyf') { try { await navigator.clipboard.writeText(`Faltas ${UI.catName(catId)} · ${recs.length} clases\n` + L.join('\n')); UI.toast('Copiado'); } catch (e) { UI.toast('No se pudo copiar', 'err'); } }
+          else Print.preview('Faltas', Print.wrap('Faltas · ' + (UI.catName(catId) || 'Plantel'), recs.length + ' clases registradas', '<table style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left"><th>Jugadora</th><th>Clases</th><th>Pres.</th><th>Tarde</th><th>Justif.</th><th>Ausente</th><th>Asist.</th></tr></thead><tbody>' + rows.map((r) => `<tr style="border-top:1px solid #ccc"><td style="padding:4px 0">${U.esc(r.p.name)}</td><td>${r.tot}</td><td>${r.c.p}</td><td>${r.c.t}</td><td>${r.c.j}</td><td>${r.c.a}</td><td>${r.pct == null ? '—' : r.pct + '%'}</td></tr>`).join('') + '</tbody></table>'));
+        }
         else if (a === 'newp') playerForm();
         else if (a === 'bulk') bulkForm();
         else if (a === 'editp') playerForm(Store.get('players', t.dataset.id));
