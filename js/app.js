@@ -59,6 +59,7 @@ function buildShell(){
 }
 
 async function boot(){
+ if(window.Gate) await Gate.ready();
  await Store.init(); ['apiKey','model','useCourseRef'].forEach(k=>delete Store.state.settings[k]); if(window.EJERCICIOS_CURSO){ if(!Store.state.settings.cursoImportado) Shared.importCourse(); else Shared.attachCourseImages(); } Shared.importExtras(); Shared.dedupeExercises(); buildShell();
  window.addEventListener('hashchange',()=>{ if(!App._p) App.params={}; App.render(); });
  App.render();
