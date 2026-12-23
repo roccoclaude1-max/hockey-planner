@@ -220,7 +220,7 @@
     const sheets = (s.blocks || []).map((b) => (b.items || []).map((it) => {
       const e = it.exerciseId ? Store.get('exercises', it.exerciseId) : null; n++; tot += Number(it.duration) || 0;
       const f = e ? Shared.figureDataURL(e) : ''; const link = e ? Shared.videoLink(e) : ''; let qr = link ? Shared.qrSvg(link, 104) : ''; let qcap = 'Escaneá para ver el video';
-      if (e && !qr) { const tx = [e.name, e.objective ? 'Objetivo: ' + e.objective : '', (e.steps || []).length ? 'Pasos: ' + e.steps.map((x, i) => (i + 1) + ') ' + x).join(' ') : ''].filter(Boolean).join('\n').slice(0, 420); qr = Shared.qrSvg(tx, 104); qcap = 'Escaneá para leer la consigna (sin video)'; }
+      if (e && !qr && e.id) { qr = Shared.qrSvg(Shared.baseUrl() + '/#biblioteca?open=' + encodeURIComponent(e.sourceId || e.id), 104); qcap = 'Escaneá para ver la consigna del ejercicio'; }
       const name = it.name || (e && e.name) || 'Ejercicio';
       const meta = e ? [Shared.typeLabel(e.type) + (e.subtype ? ' · ' + e.subtype : ''), e.level, e.method].filter(Boolean).map(U.esc).join(' · ') : 'Ejercicio libre';
       const media = (f || qr) ? `<div class="dx-media">${f ? `<img src="${f}">` : ''}${qr ? `<div class="dx-qr">${qr}<small>${qcap}</small></div>` : ''}</div>` : '';
