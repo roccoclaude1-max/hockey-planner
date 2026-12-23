@@ -174,7 +174,7 @@
     const u = String((Store.state.settings && Store.state.settings.baseUrl) || '').trim().replace(/\/+$/, '');
     return /^https:\/\/[^\s/]+\.[^\s/]+/i.test(u) && !/localhost|127\.|192\.168\.|\.local\b/i.test(u) ? u : d;
   };
-  Shared.appLink = function (hash) { return Shared.baseUrl() + '/?v=' + Date.now().toString(36) + '#' + hash; };
+  Shared.appLink = function (hash) { const i = hash.indexOf('?'); const go = i < 0 ? hash : hash.slice(0, i); const p = i < 0 ? '' : hash.slice(i + 1); return Shared.baseUrl() + '/?v=' + Date.now().toString(36) + '&go=' + encodeURIComponent(go) + (p ? '&p=' + encodeURIComponent(p) : ''); };
   Shared.exerciseQr = function (e, px) {
     if (!e) return { qr: '', cap: '' };
     const link = Shared.videoLink(e); let qr = link ? Shared.qrSvg(link, px || 104) : ''; let cap = 'Escaneá para ver el video';
@@ -212,7 +212,7 @@
   const dsec = (t, v, ordered) => { if (!v || (Array.isArray(v) && !v.length)) return ''; const body = Array.isArray(v) ? `<${ordered ? 'ol' : 'ul'}>${v.map((x) => `<li>${U.esc(x)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>` : `<div class="pre">${U.esc(v)}</div>`; return `<div class="dx-s${Array.isArray(v) ? '' : ' inl'}"><h4>${t}</h4>${body}</div>`; };
   Shared.attendanceQr = function (s) {
     const base = Shared.baseUrl();
-    const url = base + '/?v=' + Date.now().toString(36) + '#asistencia?tab=asistencia&fecha=' + encodeURIComponent(s.date || '') + (s.categoryId ? '&cat=' + encodeURIComponent(s.categoryId) : '');
+    const url = Shared.appLink('asistencia?tab=asistencia&fecha=' + encodeURIComponent(s.date || '') + (s.categoryId ? '&cat=' + encodeURIComponent(s.categoryId) : ''));
     const qr = Shared.qrSvg(url, 96); if (!qr) return '';
     return `<div style="display:flex;align-items:center;gap:12px;margin-top:12px;break-inside:avoid;border:1px solid #b9c9bf;border-radius:10px;padding:8px 12px">${qr}<div><b>Tomar asistencia</b><div style="color:#4a5d52;font-size:11px">Escaneá este QR para abrir la asistencia de esta clase${s.date ? ' (' + U.fmtDate(s.date) + ')' : ''}.</div></div></div>`;
   };
