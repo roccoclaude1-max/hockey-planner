@@ -201,7 +201,7 @@
   };
   Shared.qrSvg = function (text, px) {
     if (!text || typeof qrcode !== 'function') return '';
-    try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }).replace('<svg', `<svg width="${px || 96}" height="${px || 96}"`); } catch (err) { return ''; }
+    try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 3, margin: 6, scalable: true }).replace('<svg', `<svg width="${Math.round((px || 96) * 1.12)}" height="${Math.round((px || 96) * 1.12)}"`); } catch (err) { return ''; }
   };
   const dsec = (t, v, ordered) => { if (!v || (Array.isArray(v) && !v.length)) return ''; const body = Array.isArray(v) ? `<${ordered ? 'ol' : 'ul'}>${v.map((x) => `<li>${U.esc(x)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>` : `<div class="pre">${U.esc(v)}</div>`; return `<div class="dx-s${Array.isArray(v) ? '' : ' inl'}"><h4>${t}</h4>${body}</div>`; };
   Shared.attendanceQr = function (s) {
@@ -235,6 +235,11 @@
     const by = {}; (window.EJERCICIOS_CURSO || []).forEach((x) => { by[x.sourceId] = x; }); let n = 0;
     Store.state.exercises.forEach((e) => { const x = e.sourceId && by[e.sourceId]; if (x && !e.image) { e.image = x.image; n++; } });
     if (n) Store.save(); return n;
+  };
+  Shared.fixVideoExt = function () {
+    let n = 0; (Store.state.exercises || []).forEach((e) => { if (e.video && /^videos\/(03|20|31)\.mov$/i.test(e.video)) { e.video = e.video.replace(/\.mov$/i, '.mp4'); n++; } });
+    if (n) Store.save();
+    return n;
   };
   Shared.dedupeExercises = function () {
     const ex = Store.state.exercises || []; const groups = {};

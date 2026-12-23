@@ -101,7 +101,7 @@ window.EJERCICIOS_VIDEOS=[
   "categoryIds": [],
   "fav": false,
   "image": "img/videos/03.jpg",
-  "video": "videos/03.mov"
+  "video": "videos/03.mp4"
  },
  {
   "sourceId": "video-04",
@@ -644,7 +644,7 @@ window.EJERCICIOS_VIDEOS=[
   "categoryIds": [],
   "fav": false,
   "image": "img/videos/20.jpg",
-  "video": "videos/20.mov"
+  "video": "videos/20.mp4"
  },
  {
   "sourceId": "video-21",
@@ -1018,7 +1018,7 @@ window.EJERCICIOS_VIDEOS=[
   "categoryIds": [],
   "fav": false,
   "image": "img/videos/31.jpg",
-  "video": "videos/31.mov"
+  "video": "videos/31.mp4"
  },
  {
   "sourceId": "video-32",
