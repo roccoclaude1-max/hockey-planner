@@ -3,7 +3,7 @@
 'use strict';
 const NAV=[
  ['inicio','Inicio','home'],['planner','Planner','planner'],['biblioteca','Biblioteca de ejercicios','book'],
- ['calendario','Calendario','cal'],['categorias','Categorías','tag'],['citaciones','Citaciones','users'],['pizarra','Pizarra táctica','board'],
+ ['calendario','Calendario','cal'],['categorias','Categorías','tag'],['citaciones','Citaciones','users'],['asistencia','Asistencia y equipos','check'],['pizarra','Pizarra táctica','board'],
  ['historial','Historial','clock'],['notas','Notas','note'],['config','Configuración','gear']];
 window.Views=window.Views||{};
 const App={current:null,params:{},
@@ -26,7 +26,7 @@ window.App=App;
 function buildShell(){
  const sb=document.getElementById('sidebar');
  sb.innerHTML=`<div class="brand"><div class="logo">${UI.icon('flag',22)}</div><div><b>Hockey Planner</b><small>Planificación de entrenamientos</small></div></div>
- <nav class="nav">${NAV.map((n,i)=>`${i===7?'<div class="sep"></div>':''}<a data-v="${n[0]}" href="#${n[0]}">${UI.icon(n[2])}<span>${n[1]}</span></a>`).join('')}</nav>
+ <nav class="nav">${NAV.map((n,i)=>`${i===8?'<div class="sep"></div>':''}<a data-v="${n[0]}" href="#${n[0]}">${UI.icon(n[2])}<span>${n[1]}</span></a>`).join('')}</nav>
  <div class="side-foot">Datos guardados en este navegador.<br>Hacé un respaldo seguido desde Configuración.<br><button class="btn sm" id="qr-app" style="margin-top:10px;width:100%">Compartir app (QR)</button></div>`;
  document.getElementById('qr-app').onclick=()=>{ const url=/^https:\/\/[^/]+\.github\.io\//.test(location.href)?location.origin+location.pathname:'https://roccoclaude1-max.github.io/hockey-planner/'; const svg=Shared.qrSvg(url,240); UI.modal({title:'Compartir Hockey Planner',html:`<div style="text-align:center"><div id="qr-box" style="display:inline-block;background:#fff;padding:10px;border-radius:8px">${svg}</div><p style="margin:10px 0 2px"><b>Escaneá el QR para abrir la app</b></p><p class="muted" style="word-break:break-all">${U.esc(url)}</p></div>`,actions:[{label:'Copiar enlace',close:false,onClick:async()=>{ try{ await navigator.clipboard.writeText(url); UI.toast('Enlace copiado'); }catch(e){ UI.toast(url); } return false; }},{label:'Imprimir QR',close:false,onClick:()=>{ const w=window.open('','_blank'); if(!w) return false; w.document.write('<title>QR Hockey Planner</title><body style="font-family:sans-serif;text-align:center;padding:40px"><h1>Hockey Planner</h1>'+Shared.qrSvg(url,360)+'<p style="font-size:18px">'+url+'</p><script>setTimeout(function(){print()},300)<\/script></body>'); w.document.close(); return false; }}]}); };
  document.getElementById('burger').innerHTML=UI.icon('menu');
