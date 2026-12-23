@@ -219,7 +219,7 @@
     const mats = U.uniq((s.blocks || []).flatMap((b) => (b.items || []).flatMap((it) => { const e = it.exerciseId ? Store.get('exercises', it.exerciseId) : null; return e ? e.materials || [] : []; })).concat(U.csv(s.materials)));
     const resumen = (s.blocks || []).map((b) => `<tr><td>${U.esc(b.name)}</td><td>${(b.items || []).map((i) => U.esc(i.name || ((i.exerciseId && (Store.get('exercises', i.exerciseId) || {}).name) || ''))).join(' · ') || '—'}</td><td style="text-align:right;white-space:nowrap">${U.sum((b.items || []).map((i) => i.duration))} min</td></tr>`).join('');
     return Print.wrap(s.name, `${U.fmtDateLong(s.date)} · ${UI.catName(s.categoryId) || 'Sin categoría'}`,
-      `<div class="kv"><div><small>Duración</small>${s.totalDuration || tot} min</div><div><small>Categoría</small>${U.esc(UI.catName(s.categoryId) || '—')}</div><div><small>Asistencia</small>____ / ____</div><div><small>Lugar</small>${U.esc(s.place || '—')}</div></div>
+      `<div class="kv" style="grid-template-columns:repeat(3,1fr)"><div><small>Duración</small>${s.totalDuration || tot} min</div><div><small>Categoría</small>${U.esc(UI.catName(s.categoryId) || '—')}</div><div><small>Asistencia</small>____ / ____</div></div>
       ${s.generalObjective ? `<h2>Objetivo del día</h2><p>${U.esc(s.generalObjective)}</p>` : ''}
       <h2>Resumen</h2><table><thead><tr><th>Bloque</th><th>Ejercicios</th><th></th></tr></thead><tbody>${resumen || '<tr><td colspan="3">Sin bloques</td></tr>'}</tbody></table>
       ${mats.length ? `<h2>Materiales a llevar</h2><p>${mats.map((m) => '☐ ' + U.esc(m)).join(' &nbsp; ')}</p>` : ''}
