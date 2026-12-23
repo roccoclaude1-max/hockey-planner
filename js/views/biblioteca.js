@@ -3,9 +3,10 @@
 'use strict';
 const F={q:'',type:'',sub:'',level:'',cat:'',players:'',dur:'',mat:'',fav:false,origin:''};
 function detail(id){
-  const e=Store.get('exercises',id); if(!e) return;
+  const e=Store.get('exercises',id); if(!e){ UI.toast('Ese ejercicio es propio y no está guardado en este dispositivo. Para que el QR funcione en otros celulares hay que publicarlo (Exportar para QR).'); return; }
   UI.modal({title:U.esc(e.name),wide:true,html:Shared.exerciseHTML(e),actions:[
    {label:UI.icon('print',15)+' Imprimir ficha',cls:'ghost',close:false,onClick:()=>Print.preview(e.name,Shared.exercisePrint([e]))},
+   ...(e.sourceId?[]:[{label:UI.icon('down',15)+' Exportar para QR',cls:'ghost',close:false,onClick:()=>{ const o=JSON.parse(JSON.stringify(e)); ['id','created','updated','fav','categoryIds'].forEach(k=>delete o[k]); const blob=new Blob([JSON.stringify(o)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ejercicio-'+(e.name||'propio').replace(/[^A-Za-z0-9]+/g,'-')+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); UI.toast('Archivo descargado: enviámelo para publicarlo y que el QR funcione en cualquier celular'); }}]),
    {label:UI.icon('copy',15)+' Duplicar',cls:'ghost',onClick:()=>{dup(e);}},
    {label:UI.icon('edit',15)+' Editar',cls:'blue',onClick:()=>{setTimeout(()=>Shared.exerciseForm(e,()=>App.refresh()),30);}},
    {label:UI.icon('trash',15)+' Eliminar',cls:'danger',onClick:()=>{ setTimeout(()=>del(e),30); }}]});

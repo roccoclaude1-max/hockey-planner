@@ -264,7 +264,7 @@
   };
   Shared.importExtras = function () {
     const done = Store.state.settings.extrasImportados = Store.state.settings.extrasImportados || []; let n = 0;
-    (window.EJERCICIOS_EXTRA || []).concat(window.EJERCICIOS_VIDEOS || []).concat(window.EJERCICIOS_INSTAGRAM || []).concat(window.EJERCICIOS_CURSO_DRIVE || []).forEach((x) => { if (done.indexOf(x.sourceId) >= 0) return; Store.state.exercises.push(Object.assign({}, JSON.parse(JSON.stringify(x)), { id: U.uid('e'), created: Date.now(), updated: Date.now() })); done.push(x.sourceId); n++; });
+    (window.EJERCICIOS_EXTRA || []).concat(window.EJERCICIOS_VIDEOS || []).concat(window.EJERCICIOS_INSTAGRAM || []).concat(window.EJERCICIOS_CURSO_DRIVE || []).concat(window.EJERCICIOS_PROPIOS || []).forEach((x) => { if (done.indexOf(x.sourceId) >= 0) return; if (x.adoptar) { const m = Store.state.exercises.find((q) => !q.sourceId && q.name === x.name); if (m) { m.sourceId = x.sourceId; done.push(x.sourceId); return; } } Store.state.exercises.push(Object.assign({}, JSON.parse(JSON.stringify(x)), { id: U.uid('e'), created: Date.now(), updated: Date.now() })); done.push(x.sourceId); n++; });
     if (n) { Store.save(); Store.log('Se agregaron ' + n + ' ejercicio(s) creados con la Pizarra'); } return n;
   };
   Shared.importCourse = function () {
