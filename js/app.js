@@ -62,7 +62,7 @@ async function boot(){
  try{ const sp=new URLSearchParams(location.search); const go=sp.get('go'); if(go){ const rest=sp.get('p')||''; sp.delete('go'); sp.delete('p'); sp.delete('v'); history.replaceState(null,'',location.pathname+(sp.toString()?'?'+sp.toString():'')+'#'+go+(rest?'?'+rest:'')); } }catch(e){}
  if(window.Gate) await Gate.ready();
  await Store.init(); ['apiKey','model','useCourseRef'].forEach(k=>delete Store.state.settings[k]); if(window.EJERCICIOS_CURSO){ if(!Store.state.settings.cursoImportado) Shared.importCourse(); else Shared.attachCourseImages(); }  if(window.Gate){ const d=await Gate.seed(); const st=Store.state.settings; if(d && st.plantelSeed!==d.category){ let c=Store.state.categories.find(x=>U.norm(x.name)===U.norm(d.category)); if(!c) c=Store.add('categories',{name:d.category,color:DOM.CAT_COLORS[Store.state.categories.length%DOM.CAT_COLORS.length],ageRange:'',notes:''}); d.players.forEach(n=>{ if(!Store.state.players.some(p=>p.categoryId===c.id&&U.norm(p.name)===U.norm(n))) Store.add('players',{categoryId:c.id,name:n,number:'',level:3,positions:[]}); }); st.plantelSeed=d.category; Store.save(); } }
- Shared.importExtras(); Shared.dedupeExercises(); Shared.fixVideoExt(); buildShell(); if(window.Sync) Sync.init();
+ Shared.importExtras(); Shared.seedPropios(); Shared.dedupeExercises(); Shared.fixVideoExt(); buildShell(); if(window.Sync) Sync.init();
  window.addEventListener('hashchange',()=>{ if(!App._p) App.params={}; App.render(); });
  App.render();
  const loader=document.getElementById('boot'); if(loader) loader.remove();

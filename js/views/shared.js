@@ -267,6 +267,15 @@
     (window.EJERCICIOS_EXTRA || []).concat(window.EJERCICIOS_VIDEOS || []).concat(window.EJERCICIOS_INSTAGRAM || []).concat(window.EJERCICIOS_CURSO_DRIVE || []).concat(window.EJERCICIOS_PROPIOS || []).forEach((x) => { if (done.indexOf(x.sourceId) >= 0) return; if (x.adoptar) { const m = Store.state.exercises.find((q) => !q.sourceId && q.name === x.name); if (m) { m.sourceId = x.sourceId; done.push(x.sourceId); return; } } Store.state.exercises.push(Object.assign({}, JSON.parse(JSON.stringify(x)), { id: U.uid('e'), created: Date.now(), updated: Date.now() })); done.push(x.sourceId); n++; });
     if (n) { Store.save(); Store.log('Se agregaron ' + n + ' ejercicio(s) creados con la Pizarra'); } return n;
   };
+  Shared.seedPropios = function () {
+    const D = window.DATOS_PROPIOS; if (!D) return 0;
+    const st = Store.state, seen = st.settings.propiosCargados = st.settings.propiosCargados || []; let n = 0;
+    const catMap = {};
+    (D.categories || []).forEach((c) => { const m = st.categories.find((q) => q.id === c.id || q.name === c.name); if (m) { catMap[c.id] = m.id; return; } if (seen.indexOf(c.id) >= 0) return; st.categories.push(JSON.parse(JSON.stringify(c))); catMap[c.id] = c.id; seen.push(c.id); n++; });
+    (D.exercises || []).forEach((x) => { if (seen.indexOf(x.id) >= 0) return; seen.push(x.id); if (st.exercises.some((q) => q.id === x.id)) return; st.exercises.push(JSON.parse(JSON.stringify(x))); n++; });
+    (D.sessions || []).forEach((x) => { if (seen.indexOf(x.id) >= 0) return; seen.push(x.id); if (st.sessions.some((q) => q.id === x.id)) return; const c = JSON.parse(JSON.stringify(x)); if (catMap[c.categoryId]) c.categoryId = catMap[c.categoryId]; st.sessions.push(c); n++; });
+    if (n) Store.save(); return n;
+  };
   Shared.importCourse = function () {
     const list = window.EJERCICIOS_CURSO || []; const have = new Set(Store.state.exercises.map((e) => e.sourceId).filter(Boolean)); let n = 0;
     list.forEach((x) => { if (have.has(x.sourceId)) return; Store.state.exercises.push(Object.assign({}, JSON.parse(JSON.stringify(x)), { id: U.uid('e'), created: Date.now(), updated: Date.now() })); n++; });
