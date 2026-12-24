@@ -8,7 +8,7 @@ function nextSessionMaterials(){ const t=U.todayISO(); const s=Store.state.sessi
 Views.config={render(el){
   const S=Store.state, st=S.settings;
   el.innerHTML=`<div class="page-head"><div><h1>Configuración</h1><p>Datos del entrenador, respaldo e inventario de materiales.</p></div></div>
-  <div class="tabs">${[['general','General'],['nube','Nube (Google Drive)'],['respaldo','Respaldo de datos'],['inventario','Inventario de materiales']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div><div id="cf"></div>`;
+  <div class="tabs">${[['general','General'],['nube','Nube (sincronizar)'],['respaldo','Respaldo de datos'],['inventario','Inventario de materiales']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div><div id="cf"></div>`;
   el.querySelectorAll('.tabs [data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;App.refresh();});
   const box=el.querySelector('#cf'), q=x=>box.querySelector(x);
   if(tab==='nube'){
