@@ -19,6 +19,13 @@
   const saveBase = () => { const b = {}; COLS.forEach((c) => { b[c] = {}; (S()[c] || []).forEach((o) => { b[c][o.id] = hs(o); }); }); try { localStorage.setItem(BASEKEY, JSON.stringify(b)); } catch (e) { /* noop */ } };
   const norm = (s) => (window.U && U.norm ? U.norm(s) : String(s || '').trim().toLowerCase());
 
+  /* ---------- datos sueltos (citaciones) guardados en localStorage ---------- */
+  const XKEYS = ['citacion-roster-v2', 'citacion-matches-v2'], XMETA = 'hp_syncx';
+  const xmeta = () => { try { return JSON.parse(localStorage.getItem(XMETA) || '{}'); } catch (e) { return {}; } };
+  const xread = () => { const m = xmeta(); const now = Date.now(); const out = {}; XKEYS.forEach((k) => { let v = null; try { v = localStorage.getItem(k); } catch (e) { /* noop */ } if (v == null) return; const h = djb(v); const mm = m[k] || {}; out[k] = { v, ts: mm.h === h ? (mm.ts || 0) : now, h }; }); return out; };
+  const xsave = (cur) => { const m = {}; Object.keys(cur).forEach((k) => { m[k] = { h: cur[k].h, ts: cur[k].ts }; }); try { localStorage.setItem(XMETA, JSON.stringify(m)); } catch (e) { /* noop */ } };
+  const xdirty = () => { const m = xmeta(); return XKEYS.some((k) => { let v = null; try { v = localStorage.getItem(k); } catch (e) { /* noop */ } return v != null && (!m[k] || m[k].h !== djb(v)); }); };
+
   /* ---------- ids estables y duplicados ---------- */
   const remapRefs = (map) => {
     if (!Object.keys(map).length) return;
@@ -74,6 +81,7 @@
   };
   Sync.dirty = function () {
     const base = loadBase(); const st = S();
+    if (xdirty()) return true;
     for (const c of COLS) { const b = base[c] || {}; const ids = new Set(); for (const o of (st[c] || [])) { ids.add(o.id); if (b[o.id] !== hs(o)) return true; } for (const id of Object.keys(b)) if (!ids.has(id)) return true; }
     return false;
   };
@@ -181,15 +189,18 @@
         const g = await ghGet(); if (g) { remote = g.doc; sha = g.ref; }
       }
       const before = JSON.stringify(snap());
+      const lx = xread(); const rx = (remote && remote.data && remote.data.extra) || {}; const mx = {};
+      XKEYS.forEach((k) => { const a = lx[k], b = rx[k]; if (a && (!b || a.ts >= b.ts)) mx[k] = { v: a.v, ts: a.ts }; else if (b) mx[k] = { v: b.v, ts: b.ts }; });
       const merged = remote && remote.data ? merge(remote.data, snap()) : snap();
       apply(merged); Sync.normalize(); Sync.stamp();
-      const final = snap(); const fs = JSON.stringify(final);
+      let xchanged = false; XKEYS.forEach((k) => { if (mx[k] && (!lx[k] || lx[k].v !== mx[k].v)) { try { localStorage.setItem(k, mx[k].v); xchanged = true; } catch (e) { /* noop */ } } });
+      const final = snap(); const fsBase = JSON.stringify(final); final.extra = mx; const fs = JSON.stringify(final);
       const doc = { v: 1, savedAt: new Date().toISOString(), data: final };
       const same = remote && remote.data && fs === JSON.stringify(remote.data);
       if (prov === 'drive') { if (!f) await create(doc); else if (!same) await update(f.id, doc); }
       else if (!same) await ghPut(doc, sha);
-      saveBase(); S().settings.lastSync = Date.now(); Sync._applying = true; Store.save(); Sync._applying = false;
-      if (fs !== before && window.App && !document.querySelector('#modal-root .ov')) { try { App.refresh(); } catch (e) { /* noop */ } }
+      saveBase(); { const cur = {}; XKEYS.forEach((k) => { if (mx[k]) cur[k] = { h: djb(mx[k].v), ts: mx[k].ts }; }); xsave(cur); } S().settings.lastSync = Date.now(); Sync._applying = true; Store.save(); Sync._applying = false;
+      if ((fsBase !== before || xchanged) && window.App && !document.querySelector('#modal-root .ov')) { try { App.refresh(); } catch (e) { /* noop */ } }
       setStatus('ok'); return true;
     } catch (e) {
       Sync._applying = false;
@@ -232,6 +243,8 @@
     if (pv && paired()) Sync.run(false);
     document.addEventListener('visibilitychange', () => { if (!document.hidden && provider() && paired()) Sync.run(false); });
     setInterval(() => { if (!document.hidden && provider() && paired()) Sync.run(false); }, 180000);
+    setInterval(() => { if (provider() && paired() && !Sync.busy && Sync.dirty()) Sync.run(false); }, 45000);
+    document.addEventListener('visibilitychange', () => { if (document.hidden && provider() && paired() && Sync.dirty()) Sync.run(false); });
     // si hay que reconectar, lo intento con el próximo toque (la ventana de Google exige un toque)
     document.addEventListener('pointerup', () => { if (Sync.status === 'auth' && provider() === 'drive' && localStorage.getItem(CONSENT) && Date.now() - Sync._lastAuto > 600000) { Sync._lastAuto = Date.now(); Sync.run(true); } }, true);
   };
