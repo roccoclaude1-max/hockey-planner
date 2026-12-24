@@ -58,11 +58,20 @@ function buildShell(){
  document.addEventListener('click',e=>{ if(!e.target.closest('.search')) box.classList.add('hidden'); });
 }
 
+function showVisor(id){
+ const home=location.origin+location.pathname;
+ document.getElementById('sidebar').style.display='none'; document.getElementById('topbar').style.display='none';
+ const e=Store.state.exercises.find(x=>x.id===id||x.sourceId===id);
+ document.getElementById('view').innerHTML='<div style="max-width:520px;margin:48px auto;padding:0 16px;text-align:center"><h1 style="margin:0 0 6px">Hockey Planner</h1><p class="muted">'+(e?U.esc(e.name):'No se encontró el ejercicio')+'</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">'+(e?'<button class="btn blue" id="vs-ver">Ver ejercicio</button>':'')+'<a class="btn ghost" href="'+home+'">Abrir la app completa</a></div></div>';
+ const loader=document.getElementById('boot'); if(loader) loader.remove();
+ const open=()=>UI.modal({title:U.esc(e.name),wide:true,html:Shared.exerciseHTML(e),actions:[]});
+ if(e){ document.getElementById('vs-ver').onclick=open; open(); }
+}
 async function boot(){
  try{ const sp=new URLSearchParams(location.search); const go=sp.get('go'); if(go){ const rest=sp.get('p')||''; sp.delete('go'); sp.delete('p'); sp.delete('v'); history.replaceState(null,'',location.pathname+(sp.toString()?'?'+sp.toString():'')+'#'+go+(rest?'?'+rest:'')); } }catch(e){}
  if(window.Gate) await Gate.ready();
  await Store.init(); try{ const cp=localStorage.getItem('hp_connpending'); if(cp){ localStorage.removeItem('hp_connpending'); const c=JSON.parse(cp); const st0=Store.state.settings; if(c.t){ st0.ghRepo=c.r||''; st0.ghToken=c.t; st0.ghPass=c.p||''; Store.save(); } } }catch(e){} ['apiKey','model','useCourseRef'].forEach(k=>delete Store.state.settings[k]); if(window.EJERCICIOS_CURSO){ if(!Store.state.settings.cursoImportado) Shared.importCourse(); else Shared.attachCourseImages(); }  if(window.Gate){ const d=await Gate.seed(); const st=Store.state.settings; if(d && st.plantelSeed!==d.category){ let c=Store.state.categories.find(x=>U.norm(x.name)===U.norm(d.category)); if(!c) c=Store.add('categories',{name:d.category,color:DOM.CAT_COLORS[Store.state.categories.length%DOM.CAT_COLORS.length],ageRange:'',notes:''}); d.players.forEach(n=>{ if(!Store.state.players.some(p=>p.categoryId===c.id&&U.norm(p.name)===U.norm(n))) Store.add('players',{categoryId:c.id,name:n,number:'',level:3,positions:[]}); }); st.plantelSeed=d.category; Store.save(); } }
- Shared.importExtras(); Shared.seedPropios(); Shared.dedupeExercises(); Shared.fixVideoExt(); buildShell(); if(window.Sync) Sync.init();
+ Shared.importExtras(); Shared.seedPropios(); Shared.dedupeExercises(); Shared.fixVideoExt(); if(window.__visor){ showVisor(window.__visor); return; } buildShell(); if(window.Sync) Sync.init();
  window.addEventListener('hashchange',()=>{ if(!App._p) App.params={}; App.render(); });
  App.render();
  const loader=document.getElementById('boot'); if(loader) loader.remove();

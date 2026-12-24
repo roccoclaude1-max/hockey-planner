@@ -19,6 +19,8 @@
     })();
     return;
   }
+  // Enlace de QR de un ejercicio: se muestra solo ese ejercicio (datos publicos), sin pedir contraseña ni sincronizar
+  try { if (!ok) { const sp = new URLSearchParams(location.search); const mm = /^open=(.+)$/.exec(sp.get('p') || ''); if (sp.get('go') === 'biblioteca' && mm) { window.__visor = decodeURIComponent(mm[1]); ok = true; } } } catch (e) { /* noop */ }
   let release; const ready = ok ? Promise.resolve() : new Promise((r) => { release = r; });
   let PW = '';
   async function seed() {
