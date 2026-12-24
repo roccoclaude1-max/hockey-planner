@@ -7,31 +7,37 @@
 
   /* ---- Dibujo de diagrama (formato de la Pizarra táctica) ---- */
   Shared.drawDiagram = function (canvas, data, w) {
-    const half = !!(data && data.halfOnly), W = w || 640;
-    const fx0 = half ? 50 : 0, fw = half ? 50 : 100;
-    const H = Math.round(W * (half ? 55 / 45.7 : 55 / 91.4));
+    const half = !!(data && data.halfOnly), or = (data && data.orientation) || 'right', vert = or === 'up' || or === 'down';
+    const W0 = w || 640, Lr = half ? 45.7 : 91.4, Wf = 55, fx0 = half ? 50 : 0, fw = half ? 50 : 100;
+    // espacio canonico (largo del campo en horizontal) y espacio final segun la orientacion de la Pizarra
+    const cw = vert ? Math.round(W0 * Lr / Wf) : W0, ch = vert ? W0 : Math.round(W0 * Wf / Lr);
+    const W = vert ? ch : cw, H = vert ? cw : ch;
+    const T = or === 'left' ? [-1, 0, 0, 1, W, 0] : or === 'down' ? [0, 1, 1, 0, 0, 0] : or === 'up' ? [0, -1, -1, 0, W, H] : [1, 0, 0, 1, 0, 0];
     canvas.width = W; canvas.height = H; const c = canvas.getContext('2d');
-    const px = (x) => ((x - fx0) / fw) * W, py = (y) => (y / 100) * H;
-    c.fillStyle = '#2f8f4e'; c.fillRect(0, 0, W, H);
-    for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.035)'; c.fillRect((W / 12) * i, 0, W / 12, H); }
-    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.strokeRect(2, 2, W - 4, H - 4);
+    const px = (x) => ((x - fx0) / fw) * cw, py = (y) => (y / 100) * ch;
+    const m = (x, y) => { const X = px(x), Y = py(y); return [T[0] * X + T[2] * Y + T[4], T[1] * X + T[3] * Y + T[5]]; };
+    c.save(); c.setTransform(T[0], T[1], T[2], T[3], T[4], T[5]);
+    c.fillStyle = '#2f8f4e'; c.fillRect(0, 0, cw, ch);
+    for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.035)'; c.fillRect((cw / 12) * i, 0, cw / 12, ch); }
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.strokeRect(2, 2, cw - 4, ch - 4);
     const line = (x1, y1, x2, y2) => { c.beginPath(); c.moveTo(px(x1), py(y1)); c.lineTo(px(x2), py(y2)); c.stroke(); };
     line(50, 0, 50, 100); line(75, 0, 75, 100); line(25, 0, 25, 100);
-    c.beginPath(); c.arc(px(50), py(50), (H * 0.1) / (half ? 1 : 1) * (half ? 1 : 1), 0, 7); c.stroke();
-    [0, 100].forEach((gx) => { const dir = gx === 0 ? 1 : -1; c.beginPath(); c.arc(px(gx), py(50), W * (half ? 0.27 : 0.135), dir === 1 ? -Math.PI / 2 : Math.PI / 2, dir === 1 ? Math.PI / 2 : -Math.PI * 1.5, false); c.stroke(); });
+    c.beginPath(); c.arc(px(50), py(50), ch * 0.1, 0, 7); c.stroke();
+    [0, 100].forEach((gx) => { const dir = gx === 0 ? 1 : -1; c.beginPath(); c.arc(px(gx), py(50), cw * (half ? 0.27 : 0.135), dir === 1 ? -Math.PI / 2 : Math.PI / 2, dir === 1 ? Math.PI / 2 : -Math.PI * 1.5, false); c.stroke(); });
+    c.restore();
     const objs = (data && data.objects) || [];
     const arrow = (o, color, dash) => {
-      const x1 = px(o.x1), y1 = py(o.y1), x2 = px(o.x2), y2 = py(o.y2); c.save(); c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 2.6;
+      const [x1, y1] = m(o.x1, o.y1), [x2, y2] = m(o.x2, o.y2); c.save(); c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 2.6;
       if (dash) c.setLineDash(dash); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]);
       const a = Math.atan2(y2 - y1, x2 - x1); c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - 11 * Math.cos(a - 0.4), y2 - 11 * Math.sin(a - 0.4)); c.lineTo(x2 - 11 * Math.cos(a + 0.4), y2 - 11 * Math.sin(a + 0.4)); c.closePath(); c.fill(); c.restore();
     };
     objs.filter((o) => o.type === 'arrow' || o.type === 'fleje').forEach((o) => {
       const col = o.color || '#fff';
-      if (o.type === 'fleje') { c.save(); c.strokeStyle = col; c.lineWidth = 5; c.beginPath(); c.moveTo(px(o.x1), py(o.y1)); c.lineTo(px(o.x2), py(o.y2)); c.stroke(); c.restore(); }
+      if (o.type === 'fleje') { const [x1, y1] = m(o.x1, o.y1), [x2, y2] = m(o.x2, o.y2); c.save(); c.strokeStyle = col; c.lineWidth = 5; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.restore(); }
       else arrow(o, col, o.style === 'pass' ? [10, 7] : o.style === 'dribble' ? [3, 5] : null);
     });
     objs.forEach((o) => {
-      if (o.type === 'arrow' || o.type === 'fleje' || o.x == null) return; const x = px(o.x), y = py(o.y), r = W * 0.017; c.save();
+      if (o.type === 'arrow' || o.type === 'fleje' || o.x == null) return; const [x, y] = m(o.x, o.y), r = W0 * 0.017; c.save();
       if (o.type === 'player' || o.type === 'goalie') {
         c.fillStyle = o.color || (o.type === 'goalie' ? '#f1c40f' : '#1d5fb4'); c.beginPath(); c.arc(x, y, r * 1.25, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
         if (o.number != null && o.number !== '') { c.fillStyle = '#fff'; c.font = 'bold ' + Math.round(r * 1.4) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(o.number), x, y + 1); }
