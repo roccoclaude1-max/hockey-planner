@@ -8,10 +8,29 @@ function nextSessionMaterials(){ const t=U.todayISO(); const s=Store.state.sessi
 Views.config={render(el){
   const S=Store.state, st=S.settings;
   el.innerHTML=`<div class="page-head"><div><h1>Configuración</h1><p>Datos del entrenador, respaldo e inventario de materiales.</p></div></div>
-  <div class="tabs">${[['general','General'],['respaldo','Respaldo de datos'],['inventario','Inventario de materiales']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div><div id="cf"></div>`;
+  <div class="tabs">${[['general','General'],['nube','Nube (Google Drive)'],['respaldo','Respaldo de datos'],['inventario','Inventario de materiales']].map(([k,l])=>`<button data-t="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div><div id="cf"></div>`;
   el.querySelectorAll('.tabs [data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;App.refresh();});
   const box=el.querySelector('#cf'), q=x=>box.querySelector(x);
-  if(tab==='general'){
+  if(tab==='nube'){
+    const lastS=st.lastSync?new Date(st.lastSync).toLocaleString('es-AR'):'—';
+    box.innerHTML=`<div class="card" style="max-width:720px"><h3>Sincronizar con Google Drive</h3>
+    <p class="muted">Guarda tus planificaciones, ejercicios, asistencia y jugadoras en un archivo de <b>tu Google Drive</b> y los muestra en todos tus dispositivos. Solo esta app ve ese archivo.</p>
+    <div class="fg"><div class="full"><label class="f">ID de cliente de Google (Client ID)</label><input type="text" id="n-id" value="${U.esc(st.googleClientId||'')}" placeholder="1234567890-abc...apps.googleusercontent.com"></div></div>
+    <p class="small muted" style="margin-top:10px">Estado: <b id="n-st">${U.esc(Sync.status)}</b> · Última sincronización: <b>${lastS}</b></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn blue" id="n-go">${UI.icon('link',15)} Conectar y sincronizar</button><button class="btn" id="n-now">Sincronizar ahora</button><button class="btn ghost" id="n-off">Desconectar este dispositivo</button></div>
+    <p class="small muted" id="n-msg" style="margin-top:10px"></p>
+    <details style="margin-top:14px"><summary><b>Cómo conseguir el Client ID (una sola vez)</b></summary><ol class="small" style="line-height:1.6">
+    <li>Entrá a <b>console.cloud.google.com</b> con tu cuenta de Google y creá un proyecto nuevo.</li>
+    <li>En "APIs y servicios" → "Biblioteca", activá <b>Google Drive API</b>.</li>
+    <li>En "Pantalla de consentimiento de OAuth": tipo <b>Externo</b>, poné el nombre de la app y tu correo, y agregá <b>/auth/drive.file</b> como permiso. Publicá la app (botón "Publicar aplicación") para que el acceso no venza.</li>
+    <li>En "Credenciales" → "Crear credenciales" → "ID de cliente de OAuth" → tipo <b>Aplicación web</b>. En "Orígenes autorizados de JavaScript" agregá <b>https://roccoclaude1-max.github.io</b>.</li>
+    <li>Copiá el ID de cliente y pegalo arriba (o pasáselo a quien mantiene la app para dejarlo fijo).</li></ol></details></div>`;
+    const msg=t=>{q('#n-msg').textContent=t;};
+    q('#n-id').onchange=e=>{st.googleClientId=e.target.value.trim();Store.save();};
+    const go=async()=>{ st.googleClientId=q('#n-id').value.trim(); Store.save(); if(!st.googleClientId&&!Sync.CLIENT_ID){msg('Pegá primero el Client ID.');return;} msg('Conectando…'); const ok=await Sync.run(true); msg(ok?'Listo: sincronizado.':(Sync.msg||'No se pudo conectar. Revisá el Client ID y los orígenes autorizados.')); if(ok) setTimeout(()=>App.refresh(),600); };
+    q('#n-go').onclick=go; q('#n-now').onclick=go; q('#n-off').onclick=()=>{ Sync.disconnect(); msg('Dispositivo desconectado. Tus datos siguen guardados acá y en Drive.'); };
+    window.addEventListener('hp-sync',()=>{ const e=document.getElementById('n-st'); if(e) e.textContent=Sync.status; },{once:false});
+  } else if(tab==='general'){
     box.innerHTML=`<div class="card" style="max-width:640px"><div class="fg"><div class="full"><label class="f">Nombre del entrenador/a</label><input type="text" id="g-c" value="${U.esc(st.coach)}"></div><div class="full"><label class="f">Club</label><input type="text" id="g-k" value="${U.esc(st.club)}"></div><div class="full"><label class="f">Dirección web de la app (opcional, para los QR)</label><input type="text" id="g-u" value="${U.esc(st.baseUrl||'')}" placeholder="https://…/hockey-planner/"><div class="small muted" style="margin-top:4px">Si publicás la app en internet, pegá acá su dirección y los QR de la planilla apuntarán a los videos guardados. Si la dejás vacía, el QR usa el link de la publicación de Instagram cuando el ejercicio lo tiene.</div></div></div><p class="small muted">Se muestran en los PDF y el saludo de inicio.</p></div>`;
     q('#g-c').oninput=e=>{st.coach=e.target.value;Store.save();}; q('#g-k').oninput=e=>{st.club=e.target.value;Store.save();}; q('#g-u').oninput=e=>{st.baseUrl=e.target.value.trim();Store.save();};
   } else if(tab==='respaldo'){
