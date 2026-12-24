@@ -274,7 +274,7 @@
       ${s.generalObjective ? `<h2>Objetivo del día</h2><p>${U.esc(s.generalObjective)}</p>` : ''}
       <h2>Resumen</h2><table><thead><tr><th>Bloque</th><th>Ejercicios</th><th></th></tr></thead><tbody>${resumen || '<tr><td colspan="3">Sin bloques</td></tr>'}</tbody></table>
       ${mats.length ? `<h2>Materiales a llevar</h2><p>${mats.map((m) => '☐ ' + U.esc(m)).join(' &nbsp; ')}</p>` : ''}
-      <h2>Ejercicios</h2>${sheets || '<i>Sin ejercicios</i>'}${s.observations ? `<h2>Observaciones</h2><p class="pre">${U.esc(s.observations)}</p>` : ''}<h2>Notas del entrenamiento</h2><div class="dx-lines"></div>${Shared.attendanceQr(s)}`);
+      <h2>Ejercicios</h2>${sheets || '<i>Sin ejercicios</i>'}${s.observations ? `<h2>Observaciones</h2><p class="pre">${U.esc(s.observations)}</p>` : ''}<div style="break-inside:avoid;page-break-inside:avoid"><h2>Notas del entrenamiento</h2><div class="dx-lines"><div></div><div></div><div></div><div></div></div></div>${Shared.attendanceQr(s)}`);
   };
   Shared.attachCourseImages = function () {
     const by = {}; (window.EJERCICIOS_CURSO || []).forEach((x) => { by[x.sourceId] = x; }); let n = 0;
