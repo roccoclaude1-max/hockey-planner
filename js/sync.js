@@ -5,11 +5,11 @@
   const COLS = ['categories', 'exercises', 'sessions', 'events', 'weekPlans', 'notes', 'inventory', 'reminders', 'players', 'attendance'];
   const FILE = 'hockey-planner-datos.json', GHFILE = 'datos.json', SCOPE = 'https://www.googleapis.com/auth/drive.file';
   const BASEKEY = 'hp_syncbase', TOKKEY = 'hp_gtok', CONSENT = 'hp_gconsent';
-  const Sync = { CLIENT_ID: '', status: 'off', msg: '', busy: false, pending: false, tok: null, exp: 0, _applying: false, _t: null, _lastAuto: 0 };
+  const Sync = { CLIENT_ID: '', REPO: 'roccoclaude1-max/hockey-planner-datos', status: 'off', msg: '', busy: false, pending: false, tok: null, exp: 0, _applying: false, _t: null, _lastAuto: 0 };
   window.Sync = Sync;
 
   const S = () => Store.state;
-  const gh = () => { const t = S().settings || {}; const r = String(t.ghRepo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/|\/$/g, ''); const k = String(t.ghToken || '').trim(); return /^[\w.-]+\/[\w.-]+$/.test(r) && k ? { repo: r, token: k } : null; };
+  const gh = () => { const t = S().settings || {}; const r = String(t.ghRepo || Sync.REPO || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/|\/$/g, ''); const k = String(t.ghToken || '').trim(); return /^[\w.-]+\/[\w.-]+$/.test(r) && k ? { repo: r, token: k } : null; };
   const provider = () => (gh() ? 'gh' : (cid() ? 'drive' : null));
   const paired = () => (provider() === 'gh' ? true : !!localStorage.getItem(CONSENT));
   const cid = () => String((S().settings && S().settings.googleClientId) || Sync.CLIENT_ID || '').trim();

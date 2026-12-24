@@ -15,7 +15,7 @@ Views.config={render(el){
     const lastS=st.lastSync?new Date(st.lastSync).toLocaleString('es-AR'):'—';
     box.innerHTML=`<div class="card" style="max-width:760px"><h3>Sincronizar entre dispositivos (GitHub)</h3>
     <p class="muted">Guarda tus planificaciones, ejercicios, asistencia y jugadoras en un archivo de un repositorio de GitHub y los muestra en todos tus dispositivos. Los cambios y borrados de cada uno se combinan.</p>
-    <div class="fg"><div class="full"><label class="f">Repositorio de datos (usuario/nombre)</label><input type="text" id="n-repo" value="${U.esc(st.ghRepo||'')}" placeholder="roccoclaude1-max/hockey-planner-datos"></div>
+    <div class="fg"><div class="full"><label class="f">Repositorio de datos (usuario/nombre)</label><input type="text" id="n-repo" value="${U.esc(st.ghRepo||Sync.REPO||'')}" placeholder="roccoclaude1-max/hockey-planner-datos"></div>
     <div class="full"><label class="f">Token de GitHub</label><input type="password" id="n-tok" value="${U.esc(st.ghToken||'')}" placeholder="github_pat_..." autocomplete="off"></div>
     <div class="full"><label class="f">Clave de cifrado (obligatoria si el repositorio es público; en uno privado es opcional)</label><input type="password" id="n-pass" value="${U.esc(st.ghPass||'')}" placeholder="una frase larga que solo vos sepas" autocomplete="off"></div></div>
     <p class="small muted" style="margin-top:10px">Estado: <b id="n-st">${U.esc(Sync.status)}</b> · Última sincronización: <b>${lastS}</b></p>
@@ -31,7 +31,7 @@ Views.config={render(el){
     const msg=(t,err)=>{const m=q('#n-msg'); m.textContent=t; m.style.color=err?'#b42318':'';};
     const save=()=>{ st.ghRepo=q('#n-repo').value.trim(); st.ghToken=q('#n-tok').value.trim(); st.ghPass=q('#n-pass').value.trim(); Store.save(); };
     ['#n-repo','#n-tok','#n-pass'].forEach(x=>q(x).onchange=save);
-    q('#n-go').onclick=async()=>{ save(); if(!st.ghRepo||!st.ghToken){msg('Completá el repositorio y el token.',true);return;} msg('Conectando…'); const ok=await Sync.run(true); if(ok){ msg('Listo: sincronizado.'); setTimeout(()=>App.refresh(),700); } else msg(Sync.msg||'No se pudo sincronizar.',true); };
+    q('#n-go').onclick=async()=>{ save(); if(!(st.ghRepo||Sync.REPO)||!st.ghToken){msg('Completá el repositorio y el token.',true);return;} msg('Conectando…'); const ok=await Sync.run(true); if(ok){ msg('Listo: sincronizado.'); setTimeout(()=>App.refresh(),700); } else msg(Sync.msg||'No se pudo sincronizar.',true); };
     q('#n-off').onclick=()=>{ Sync.disconnect(); App.refresh(); };
     window.addEventListener('hp-sync',()=>{ const e=document.getElementById('n-st'); if(e) e.textContent=Sync.status; });
   } else if(tab==='general'){
