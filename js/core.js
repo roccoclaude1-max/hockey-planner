@@ -233,11 +233,15 @@
     isIOS() { return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
     /* iPhone/iPad: window.print() diferido lo bloquea Safari; se abre el documento en una pestaña propia con un boton de imprimir */
     openDoc(html, title) {
-      const w = window.open('', '_blank'); if (!w) return false;
-      let css = ''; try { Array.from(document.styleSheets).forEach((sh) => { try { Array.from(sh.cssRules).forEach((r) => { css += r.cssText + '\n'; }); } catch (e) { /* noop */ } }); } catch (e) { /* noop */ } css = css.replace(/<\/style/gi, '<\\/style');
-      w.document.open();
-      w.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + U.esc(title || 'Hockey Planner') + '</title><style>' + css + '</style><style>body{background:#fff;margin:0}.np{position:sticky;top:0;z-index:5;background:#14532d;color:#fff;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:600 14px Inter,Arial,sans-serif}.np button{background:#fff;color:#14532d;border:0;border-radius:10px;padding:12px 18px;font:700 16px Inter,Arial,sans-serif}.np small{opacity:.85;font-weight:400;flex:1;min-width:180px}#print-root{display:block!important}@media print{.np{display:none!important}}</style></head><body><div class="np"><button type="button" onclick="window.print()">Imprimir / Guardar PDF</button><small>En el menú de imprimir podés elegir "Guardar en Archivos" para tener el PDF.</small></div><div id="print-root">' + Print.frame(html) + '</div></body></html>');
-      w.document.close(); return true;
+      const root = document.getElementById('print-root'); root.innerHTML = Print.frame(html);
+      let ov = document.getElementById('pv-ios'); if (ov) ov.remove();
+      ov = document.createElement('div'); ov.id = 'pv-ios';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch';
+      ov.innerHTML = '<style>@media print{#pv-ios{display:none!important}}#pv-ios .np{position:sticky;top:0;z-index:5;background:#14532d;color:#fff;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:600 14px Inter,Arial,sans-serif}#pv-ios .np button{border:0;border-radius:10px;padding:12px 18px;font:700 16px Inter,Arial,sans-serif;background:#fff;color:#14532d}#pv-ios .np button.x{background:transparent;color:#fff;border:1px solid #fff}#pv-ios .np small{opacity:.85;font-weight:400;flex-basis:100%}</style><div class="np"><button type="button" id="pv-print">Imprimir / Guardar PDF</button><button type="button" class="x" id="pv-close">Cerrar</button><small>En el menú de imprimir elegí "Guardar en Archivos" (o Compartir → Guardar en Archivos) para tener el PDF.</small></div><div style="padding:6px">' + Print.frame(html) + '</div>';
+      document.body.appendChild(ov);
+      ov.querySelector('#pv-print').onclick = () => { window.print(); };
+      ov.querySelector('#pv-close').onclick = () => { ov.remove(); root.innerHTML = ''; };
+      return true;
     },
     now(html, title) {
       if (Print.isIOS() && Print.openDoc(html, title)) return;
