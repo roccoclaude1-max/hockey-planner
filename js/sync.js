@@ -3,12 +3,15 @@
 (function () {
   'use strict';
   const COLS = ['categories', 'exercises', 'sessions', 'events', 'weekPlans', 'notes', 'inventory', 'reminders', 'players', 'attendance'];
-  const FILE = 'hockey-planner-datos.json', SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  const FILE = 'hockey-planner-datos.json', GHFILE = 'datos.json', SCOPE = 'https://www.googleapis.com/auth/drive.file';
   const BASEKEY = 'hp_syncbase', TOKKEY = 'hp_gtok', CONSENT = 'hp_gconsent';
   const Sync = { CLIENT_ID: '', status: 'off', msg: '', busy: false, pending: false, tok: null, exp: 0, _applying: false, _t: null, _lastAuto: 0 };
   window.Sync = Sync;
 
   const S = () => Store.state;
+  const gh = () => { const t = S().settings || {}; const r = String(t.ghRepo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/|\/$/g, ''); const k = String(t.ghToken || '').trim(); return /^[\w.-]+\/[\w.-]+$/.test(r) && k ? { repo: r, token: k } : null; };
+  const provider = () => (gh() ? 'gh' : (cid() ? 'drive' : null));
+  const paired = () => (provider() === 'gh' ? true : !!localStorage.getItem(CONSENT));
   const cid = () => String((S().settings && S().settings.googleClientId) || Sync.CLIENT_ID || '').trim();
   const djb = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h; };
   const hs = (o) => djb(JSON.stringify(o, (k, v) => (k === 'updated' ? undefined : v)));
@@ -126,39 +129,84 @@
   };
   const update = (id, doc) => api('https://www.googleapis.com/upload/drive/v3/files/' + id + '?uploadType=media', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(doc) });
 
+  /* ---------- GitHub (repo privado) ---------- */
+  const b64e = (str) => btoa(unescape(encodeURIComponent(str)));
+  const b64d = (b) => decodeURIComponent(escape(atob(String(b).replace(/\s/g, ''))));
+  const toB = (u8) => { let t = ''; u8.forEach((x) => { t += String.fromCharCode(x); }); return btoa(t); };
+  const fromB = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+  const deriveKey = async (pass, salt) => { const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 300000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); };
+  const encDoc = async (doc, pass) => { const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)); const key = await deriveKey(pass, salt); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(doc)))); return { enc: 1, salt: toB(salt), iv: toB(iv), ct: toB(ct) }; };
+  const decDoc = async (d, pass) => {
+    if (!d || !d.enc) return d;
+    if (!pass) throw new Error('Los datos de la nube están cifrados: ingresá la clave de cifrado');
+    try { const key = await deriveKey(pass, fromB(d.salt)); const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB(d.iv) }, key, fromB(d.ct)); return JSON.parse(new TextDecoder().decode(pt)); } catch (e) { throw new Error('La clave de cifrado no coincide con la de los datos guardados'); }
+  };
+  const ghApi = async (path, opt) => {
+    const g = gh(); const o = opt || {};
+    const r = await fetch('https://api.github.com/repos/' + g.repo + '/contents/' + path, Object.assign({}, o, { headers: Object.assign({ Authorization: 'Bearer ' + g.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, o.headers || {}) }));
+    if (r.status === 401) throw new Error('El token de GitHub no es válido o venció');
+    if (r.status === 403) throw new Error('GitHub rechazó el acceso: revisá los permisos del token (Contents: lectura y escritura)');
+    return r;
+  };
+  const ghGet = async () => {
+    const r = await ghApi(GHFILE + '?t=' + Date.now(), { cache: 'no-store' });
+    if (r.status === 404) { const t = await fetch('https://api.github.com/repos/' + gh().repo, { headers: { Authorization: 'Bearer ' + gh().token } }); if (t.status === 404) throw new Error('No encuentro el repositorio ' + gh().repo + ' (revisá el nombre y que el token tenga acceso)'); return null; }
+    if (!r.ok) throw new Error('GitHub respondió ' + r.status);
+    const j = await r.json(); let text = j.content ? b64d(j.content) : '';
+    if (!text) { const rr = await ghApi(GHFILE, { headers: { Accept: 'application/vnd.github.raw+json' } }); text = await rr.text(); }
+    return { doc: await decDoc(JSON.parse(text), (S().settings.ghPass || '').trim()), ref: j.sha };
+  };
+  const ghPut = async (doc, sha) => {
+    const pass = (S().settings.ghPass || '').trim(); const out = pass ? await encDoc(doc, pass) : doc;
+    const body = { message: 'Sincronización ' + new Date().toISOString(), content: b64e(JSON.stringify(out)) }; if (sha) body.sha = sha;
+    const r = await ghApi(GHFILE, { method: 'PUT', body: JSON.stringify(body) });
+    if (r.status === 409 || r.status === 422) throw new Error('retry');
+    if (!r.ok) throw new Error('GitHub respondió ' + r.status);
+  };
+
   /* ---------- sincronizar ---------- */
-  Sync.run = async function (interactive) {
-    if (!cid()) { setStatus('noid'); return false; }
+  Sync.run = async function (interactive, tries) {
+    const prov = provider();
+    if (!prov) { setStatus('noid'); return false; }
     if (Sync.busy) { Sync.pending = true; return false; }
     Sync.busy = true; setStatus('busy');
+    let again = false;
     try {
-      await getToken(!!interactive);
+      if (prov === 'drive') await getToken(!!interactive);
       Sync.normalize(); Sync.stamp();
-      let f = await findFile(); let remote = null;
-      if (f) remote = await download(f.id);
+      let f = null, remote = null, sha = null;
+      if (prov === 'drive') { f = await findFile(); if (f) remote = await download(f.id); }
+      else {
+        if (!(S().settings.ghPass || '').trim()) { const ri = await fetch('https://api.github.com/repos/' + gh().repo, { headers: { Authorization: 'Bearer ' + gh().token } }); if (ri.ok) { const rj = await ri.json(); if (!rj.private) throw new Error('El repositorio es público: poné una clave de cifrado para que tus datos no queden visibles'); } }
+        const g = await ghGet(); if (g) { remote = g.doc; sha = g.ref; }
+      }
       const before = JSON.stringify(snap());
       const merged = remote && remote.data ? merge(remote.data, snap()) : snap();
       apply(merged); Sync.normalize(); Sync.stamp();
       const final = snap(); const fs = JSON.stringify(final);
       const doc = { v: 1, savedAt: new Date().toISOString(), data: final };
-      if (!f) await create(doc); else if (!remote || !remote.data || fs !== JSON.stringify(remote.data)) await update(f.id, doc);
+      const same = remote && remote.data && fs === JSON.stringify(remote.data);
+      if (prov === 'drive') { if (!f) await create(doc); else if (!same) await update(f.id, doc); }
+      else if (!same) await ghPut(doc, sha);
       saveBase(); S().settings.lastSync = Date.now(); Sync._applying = true; Store.save(); Sync._applying = false;
       if (fs !== before && window.App && !document.querySelector('#modal-root .ov')) { try { App.refresh(); } catch (e) { /* noop */ } }
       setStatus('ok'); return true;
     } catch (e) {
       Sync._applying = false;
-      if (e && e.message === 'auth') setStatus('auth'); else setStatus('err', (e && e.message) || 'Error');
+      if (e && e.message === 'retry' && (tries || 0) < 2) again = true;
+      else if (e && e.message === 'auth') setStatus('auth'); else setStatus('err', (e && e.message) || 'Error');
       return false;
     } finally {
       Sync.busy = false;
-      if (Sync.pending) { Sync.pending = false; clearTimeout(Sync._t); Sync._t = setTimeout(() => Sync.run(false), 1500); }
+      if (again) { setTimeout(() => Sync.run(interactive, (tries || 0) + 1), 500); }
+      else if (Sync.pending) { Sync.pending = false; clearTimeout(Sync._t); Sync._t = setTimeout(() => Sync.run(false), 1500); }
     }
   };
   Sync.touch = function () {
-    if (!cid() || !localStorage.getItem(CONSENT) || Sync._applying) return;
+    if (!provider() || !paired() || Sync._applying) return;
     clearTimeout(Sync._t); Sync._t = setTimeout(() => { if (Sync.dirty()) Sync.run(false); }, 5000);
   };
-  Sync.disconnect = function () { Sync.tok = null; try { sessionStorage.removeItem(TOKKEY); localStorage.removeItem(CONSENT); localStorage.removeItem(BASEKEY); } catch (e) { /* noop */ } delete S().settings.lastSync; Store.save(); setStatus(cid() ? 'off' : 'noid'); };
+  Sync.disconnect = function () { Sync.tok = null; try { sessionStorage.removeItem(TOKKEY); localStorage.removeItem(CONSENT); localStorage.removeItem(BASEKEY); } catch (e) { /* noop */ } delete S().settings.lastSync; delete S().settings.ghToken; delete S().settings.ghPass; Store.save(); setStatus(cid() ? 'off' : 'noid'); };
 
   /* ---------- estado en pantalla ---------- */
   const hhmm = (t) => { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -179,12 +227,12 @@
     const orig = Store.save; Store.save = function () { orig.apply(this, arguments); if (!Sync._applying) Sync.touch(); };
     const foot = document.querySelector('.side-foot');
     if (foot && !document.getElementById('sync-chip')) { const b = document.createElement('button'); b.className = 'btn sm'; b.id = 'sync-chip'; b.style.cssText = 'margin-top:10px;width:100%'; b.onclick = Sync.onChip; foot.insertBefore(b, foot.querySelector('#qr-app') || null); }
-    const paired = !!localStorage.getItem(CONSENT);
-    setStatus(!cid() ? 'noid' : paired ? (haveToken() ? 'ok' : 'auth') : 'off');
-    if (cid() && paired) Sync.run(false);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && cid() && paired) Sync.run(false); });
-    setInterval(() => { if (!document.hidden && cid() && localStorage.getItem(CONSENT)) Sync.run(false); }, 180000);
+    const pv = provider();
+    setStatus(!pv ? 'noid' : pv === 'gh' ? 'ok' : paired() ? (haveToken() ? 'ok' : 'auth') : 'off');
+    if (pv && paired()) Sync.run(false);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && provider() && paired()) Sync.run(false); });
+    setInterval(() => { if (!document.hidden && provider() && paired()) Sync.run(false); }, 180000);
     // si hay que reconectar, lo intento con el próximo toque (la ventana de Google exige un toque)
-    document.addEventListener('pointerup', () => { if (Sync.status === 'auth' && cid() && localStorage.getItem(CONSENT) && Date.now() - Sync._lastAuto > 600000) { Sync._lastAuto = Date.now(); Sync.run(true); } }, true);
+    document.addEventListener('pointerup', () => { if (Sync.status === 'auth' && provider() === 'drive' && localStorage.getItem(CONSENT) && Date.now() - Sync._lastAuto > 600000) { Sync._lastAuto = Date.now(); Sync.run(true); } }, true);
   };
 })();

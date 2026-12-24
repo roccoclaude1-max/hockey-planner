@@ -13,23 +13,27 @@ Views.config={render(el){
   const box=el.querySelector('#cf'), q=x=>box.querySelector(x);
   if(tab==='nube'){
     const lastS=st.lastSync?new Date(st.lastSync).toLocaleString('es-AR'):'—';
-    box.innerHTML=`<div class="card" style="max-width:720px"><h3>Sincronizar con Google Drive</h3>
-    <p class="muted">Guarda tus planificaciones, ejercicios, asistencia y jugadoras en un archivo de <b>tu Google Drive</b> y los muestra en todos tus dispositivos. Solo esta app ve ese archivo.</p>
-    <div class="fg"><div class="full"><label class="f">ID de cliente de Google (Client ID)</label><input type="text" id="n-id" value="${U.esc(st.googleClientId||'')}" placeholder="1234567890-abc...apps.googleusercontent.com"></div></div>
+    box.innerHTML=`<div class="card" style="max-width:760px"><h3>Sincronizar entre dispositivos (GitHub)</h3>
+    <p class="muted">Guarda tus planificaciones, ejercicios, asistencia y jugadoras en un archivo de un repositorio de GitHub y los muestra en todos tus dispositivos. Los cambios y borrados de cada uno se combinan.</p>
+    <div class="fg"><div class="full"><label class="f">Repositorio de datos (usuario/nombre)</label><input type="text" id="n-repo" value="${U.esc(st.ghRepo||'')}" placeholder="roccoclaude1-max/hockey-planner-datos"></div>
+    <div class="full"><label class="f">Token de GitHub</label><input type="password" id="n-tok" value="${U.esc(st.ghToken||'')}" placeholder="github_pat_..." autocomplete="off"></div>
+    <div class="full"><label class="f">Clave de cifrado (obligatoria si el repositorio es público; en uno privado es opcional)</label><input type="password" id="n-pass" value="${U.esc(st.ghPass||'')}" placeholder="una frase larga que solo vos sepas" autocomplete="off"></div></div>
     <p class="small muted" style="margin-top:10px">Estado: <b id="n-st">${U.esc(Sync.status)}</b> · Última sincronización: <b>${lastS}</b></p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn blue" id="n-go">${UI.icon('link',15)} Conectar y sincronizar</button><button class="btn" id="n-now">Sincronizar ahora</button><button class="btn ghost" id="n-off">Desconectar este dispositivo</button></div>
-    <p class="small muted" id="n-msg" style="margin-top:10px"></p>
-    <details style="margin-top:14px"><summary><b>Cómo conseguir el Client ID (una sola vez)</b></summary><ol class="small" style="line-height:1.6">
-    <li>Entrá a <b>console.cloud.google.com</b> con tu cuenta de Google y creá un proyecto nuevo.</li>
-    <li>En "APIs y servicios" → "Biblioteca", activá <b>Google Drive API</b>.</li>
-    <li>En "Pantalla de consentimiento de OAuth": tipo <b>Externo</b>, poné el nombre de la app y tu correo, y agregá <b>/auth/drive.file</b> como permiso. Publicá la app (botón "Publicar aplicación") para que el acceso no venza.</li>
-    <li>En "Credenciales" → "Crear credenciales" → "ID de cliente de OAuth" → tipo <b>Aplicación web</b>. En "Orígenes autorizados de JavaScript" agregá <b>https://roccoclaude1-max.github.io</b>.</li>
-    <li>Copiá el ID de cliente y pegalo arriba (o pasáselo a quien mantiene la app para dejarlo fijo).</li></ol></details></div>`;
-    const msg=t=>{q('#n-msg').textContent=t;};
-    q('#n-id').onchange=e=>{st.googleClientId=e.target.value.trim();Store.save();};
-    const go=async()=>{ st.googleClientId=q('#n-id').value.trim(); Store.save(); if(!st.googleClientId&&!Sync.CLIENT_ID){msg('Pegá primero el Client ID.');return;} msg('Conectando…'); const ok=await Sync.run(true); msg(ok?'Listo: sincronizado.':(Sync.msg||'No se pudo conectar. Revisá el Client ID y los orígenes autorizados.')); if(ok) setTimeout(()=>App.refresh(),600); };
-    q('#n-go').onclick=go; q('#n-now').onclick=go; q('#n-off').onclick=()=>{ Sync.disconnect(); msg('Dispositivo desconectado. Tus datos siguen guardados acá y en Drive.'); };
-    window.addEventListener('hp-sync',()=>{ const e=document.getElementById('n-st'); if(e) e.textContent=Sync.status; },{once:false});
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn blue" id="n-go">${UI.icon('link',15)} Conectar y sincronizar</button><button class="btn ghost" id="n-off">Desconectar este dispositivo</button></div>
+    <p class="small" id="n-msg" style="margin-top:10px"></p>
+    <details style="margin-top:14px"><summary><b>Cómo prepararlo (una sola vez)</b></summary><ol class="small" style="line-height:1.6">
+    <li>En GitHub creá un repositorio <b>nuevo y aparte de la app</b> (por ejemplo <b>hockey-planner-datos</b>). Lo mejor es <b>privado</b>. Marcá "Add a README" para que no esté vacío.</li>
+    <li>Andá a Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token.</li>
+    <li>En "Repository access" elegí <b>Only select repositories</b> y marcá solo ese repositorio de datos. En "Permissions" → Repository permissions → <b>Contents: Read and write</b>.</li>
+    <li>Copiá el token (empieza con github_pat_) y pegalo arriba, junto con el nombre del repositorio. Hacé lo mismo en cada dispositivo.</li>
+    <li>Si el repositorio es público, escribí una clave de cifrado larga (la misma en todos los dispositivos): sin ella la app se niega a subir los datos.</li></ol>
+    <p class="small muted">El token se guarda solo en este dispositivo y no se sincroniza. No uses un token con acceso al repositorio de la app: con ese cualquiera podría modificar la página.</p></details></div>`;
+    const msg=(t,err)=>{const m=q('#n-msg'); m.textContent=t; m.style.color=err?'#b42318':'';};
+    const save=()=>{ st.ghRepo=q('#n-repo').value.trim(); st.ghToken=q('#n-tok').value.trim(); st.ghPass=q('#n-pass').value.trim(); Store.save(); };
+    ['#n-repo','#n-tok','#n-pass'].forEach(x=>q(x).onchange=save);
+    q('#n-go').onclick=async()=>{ save(); if(!st.ghRepo||!st.ghToken){msg('Completá el repositorio y el token.',true);return;} msg('Conectando…'); const ok=await Sync.run(true); if(ok){ msg('Listo: sincronizado.'); setTimeout(()=>App.refresh(),700); } else msg(Sync.msg||'No se pudo sincronizar.',true); };
+    q('#n-off').onclick=()=>{ Sync.disconnect(); App.refresh(); };
+    window.addEventListener('hp-sync',()=>{ const e=document.getElementById('n-st'); if(e) e.textContent=Sync.status; });
   } else if(tab==='general'){
     box.innerHTML=`<div class="card" style="max-width:640px"><div class="fg"><div class="full"><label class="f">Nombre del entrenador/a</label><input type="text" id="g-c" value="${U.esc(st.coach)}"></div><div class="full"><label class="f">Club</label><input type="text" id="g-k" value="${U.esc(st.club)}"></div><div class="full"><label class="f">Dirección web de la app (opcional, para los QR)</label><input type="text" id="g-u" value="${U.esc(st.baseUrl||'')}" placeholder="https://…/hockey-planner/"><div class="small muted" style="margin-top:4px">Si publicás la app en internet, pegá acá su dirección y los QR de la planilla apuntarán a los videos guardados. Si la dejás vacía, el QR usa el link de la publicación de Instagram cuando el ejercicio lo tiene.</div></div></div><p class="small muted">Se muestran en los PDF y el saludo de inicio.</p></div>`;
     q('#g-c').oninput=e=>{st.coach=e.target.value;Store.save();}; q('#g-k').oninput=e=>{st.club=e.target.value;Store.save();}; q('#g-u').oninput=e=>{st.baseUrl=e.target.value.trim();Store.save();};
