@@ -45,6 +45,39 @@
     });
     return canvas;
   };
+  /* ---- Animacion de diagramas de la Pizarra (fotogramas clave) ---- */
+  Shared._anim = {};
+  Shared.hasAnim = (e) => !!(e && !e.video && e.diagram && (e.diagram.keyframes || []).length >= 2);
+  Shared.animHTML = function (e) {
+    Shared._anim[e.id] = e;
+    return `<div class="anim-box"><canvas data-anim="${U.esc(e.id)}" style="width:100%;height:auto;border-radius:10px;display:block"></canvas><div style="display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 2px;background:#fff;border-radius:8px"><button type="button" class="btn sm" data-animctl>⏸ Pausar</button><span class="small muted" data-animt></span></div></div>`;
+  };
+  Shared.startAnim = function (cv, e) {
+    const d = e.diagram, kfs = (d.keyframes || []).slice().sort((a, b) => a.t - b.t); if (kfs.length < 2) return;
+    const maxT = kfs[kfs.length - 1].t, box = cv.parentNode, btn = box.querySelector('[data-animctl]'), lab = box.querySelector('[data-animt]');
+    const snapAt = (t) => {
+      if (t <= kfs[0].t) return kfs[0].snap; if (t >= maxT) return kfs[kfs.length - 1].snap;
+      let a = kfs[0], b = kfs[kfs.length - 1]; for (let i = 0; i < kfs.length - 1; i++) { if (t >= kfs[i].t && t <= kfs[i + 1].t) { a = kfs[i]; b = kfs[i + 1]; break; } }
+      const f = (t - a.t) / ((b.t - a.t) || 1), map = {}; a.snap.forEach((q) => { map[q.id] = { from: q }; }); b.snap.forEach((q) => { if (map[q.id]) map[q.id].to = q; else map[q.id] = { to: q }; });
+      return Object.keys(map).map((id) => { const m = map[id]; if (m.from && m.to) return { id: +id, x: m.from.x + (m.to.x - m.from.x) * f, y: m.from.y + (m.to.y - m.from.y) * f, rot: (m.from.rot || 0) + ((m.to.rot || 0) - (m.from.rot || 0)) * f }; return m.to || m.from; });
+    };
+    let t = 0, last = 0, play = true;
+    const setBtn = () => { if (btn) btn.textContent = play ? '⏸ Pausar' : '▶ Reproducir'; };
+    const toggle = () => { play = !play; setBtn(); }; if (btn) btn.onclick = toggle; cv.onclick = toggle; cv.style.cursor = 'pointer';
+    const frame = (ts) => {
+      if (!cv.isConnected) return; if (!last) last = ts; const dt = (ts - last) / 1000; last = ts;
+      if (play) { t += dt; if (t > maxT + 0.8) t = 0; }
+      const tt = Math.min(t, maxT), pos = {}; snapAt(tt).forEach((q) => { pos[q.id] = q; });
+      Shared.drawDiagram(cv, Object.assign({}, d, { objects: (d.objects || []).map((o) => (pos[o.id] && o.x != null ? Object.assign({}, o, { x: pos[o.id].x, y: pos[o.id].y }) : o)) }), 720);
+      if (lab) lab.textContent = tt.toFixed(1) + ' / ' + maxT + ' s';
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  };
+  Shared.startAnims = function (root) {
+    (root || document).querySelectorAll('canvas[data-anim]:not([data-on])').forEach((cv) => { cv.setAttribute('data-on', '1'); const e = Shared._anim[cv.getAttribute('data-anim')]; if (e) Shared.startAnim(cv, e); });
+  };
+  try { new MutationObserver(() => Shared.startAnims(document)).observe(document.documentElement, { childList: true, subtree: true }); } catch (err) { /* noop */ }
   Shared.figure = function (ex, small) {
     if (ex.image) return `<img src="${ex.image}" alt="Esquema del ejercicio">`;
     if (ex.diagram) { const cv = document.createElement('canvas'); Shared.drawDiagram(cv, ex.diagram, small ? 480 : 720); return `<img src="${cv.toDataURL('image/png')}" alt="Diagrama">`; }
@@ -59,7 +92,7 @@
   Shared.exerciseHTML = function (e) {
     const fig = Shared.figure(e);
     const vid = e.video ? `<div class="fig"><video controls preload="metadata" playsinline poster="${U.esc(e.image || '')}" src="${U.esc(e.video)}" style="width:100%;max-height:440px;background:#000;border-radius:10px"></video></div>` : '';
-    return `${vid || (fig ? `<div class="fig">${fig}</div>` : '')}
+    return `${vid || (Shared.hasAnim(e) ? `<div class="fig">${Shared.animHTML(e)}</div>` : fig ? `<div class="fig">${fig}</div>` : '')}
     <div class="ex-meta" style="margin-top:12px">${Shared.originChip(e.origin)}<span class="chip">${Shared.typeLabel(e.type)}${e.subtype ? ' · ' + U.esc(e.subtype) : ''}</span>${e.level ? `<span class="chip gray">${U.esc(e.level)}</span>` : ''}${e.duration ? `<span class="chip gray">${e.duration} min</span>` : ''}${e.players ? `<span class="chip gray">${U.esc(e.players)} jugadores</span>` : ''}${e.method ? `<span class="chip blue">${U.esc(e.method)}</span>` : ''}${(e.categoryIds || []).map(UI.catChip).join(' ')}</div>
     ${sec('Objetivo principal', e.objective)}${sec('Objetivos secundarios', e.secondary)}${sec('Descripción', e.description)}${sec('Paso a paso', e.steps, 1, true)}${sec('Organización', e.organization)}
     ${sec('Materiales', e.materials)}${sec('Espacio', e.space)}${sec('Aspectos técnicos', e.technical)}${sec('Aspectos tácticos', e.tactical)}${sec('Variantes y progresiones', e.variants)}${sec('Errores frecuentes', e.errors)}${sec('Indicaciones del entrenador', e.cues)}${sec('Notas', e.notes)}
