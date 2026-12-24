@@ -21,6 +21,10 @@ Views.config={render(el){
     <p class="small muted" style="margin-top:10px">Estado: <b id="n-st">${U.esc(Sync.status)}</b> · Última sincronización: <b>${lastS}</b></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn blue" id="n-go">${UI.icon('link',15)} Conectar y sincronizar</button><button class="btn ghost" id="n-off">Desconectar este dispositivo</button></div>
     <p class="small" id="n-msg" style="margin-top:10px"></p>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line,#e3e8e5)"><h3 style="margin:0 0 6px">Conectar otro dispositivo (iPhone, otro navegador)</h3>
+    <p class="small muted">Escribí la contraseña de la página, tocá "Mostrar QR" y escanealo con el otro dispositivo: queda con la sesión iniciada y la nube conectada, sin copiar nada. Hacelo también en el navegador en el que se abren los QR de la planilla (en el iPhone, Safari).</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="password" id="n-pw" placeholder="Contraseña de la página" autocomplete="off" style="max-width:240px"><button class="btn blue" id="n-qr">Mostrar QR</button><button class="btn ghost" id="n-cp" style="display:none">Copiar enlace</button></div>
+    <div id="n-qrbox" style="margin-top:12px"></div></div>
     <details style="margin-top:14px"><summary><b>Cómo prepararlo (una sola vez)</b></summary><ol class="small" style="line-height:1.6">
     <li>En GitHub creá un repositorio <b>nuevo y aparte de la app</b> (por ejemplo <b>hockey-planner-datos</b>). Lo mejor es <b>privado</b>. Marcá "Add a README" para que no esté vacío.</li>
     <li>Andá a Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token.</li>
@@ -32,6 +36,9 @@ Views.config={render(el){
     const save=()=>{ st.ghRepo=q('#n-repo').value.trim(); st.ghToken=q('#n-tok').value.trim(); st.ghPass=q('#n-pass').value.trim(); Store.save(); };
     ['#n-repo','#n-tok','#n-pass'].forEach(x=>q(x).onchange=save);
     q('#n-go').onclick=async()=>{ save(); if(!(st.ghRepo||Sync.REPO)||!st.ghToken){msg('Completá el repositorio y el token.',true);return;} msg('Conectando…'); const ok=await Sync.run(true); if(ok){ msg('Listo: sincronizado.'); setTimeout(()=>App.refresh(),700); } else msg(Sync.msg||'No se pudo sincronizar.',true); };
+    let connUrl='';
+    q('#n-qr').onclick=()=>{ save(); const pw=q('#n-pw').value.trim(); if(!st.ghToken){msg('Primero conectá este dispositivo (repositorio y token).',true);return;} if(!pw){msg('Escribí la contraseña de la página.',true);return;} const d={a:pw,r:st.ghRepo||Sync.REPO||'',t:st.ghToken,p:st.ghPass||''}; const b=btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); connUrl=Shared.baseUrl()+'#conectar='+b; q('#n-qrbox').innerHTML='<div style="background:#fff;display:inline-block;padding:8px;border-radius:8px">'+Shared.qrSvg(connUrl,280)+'</div><p class="small muted">Este QR contiene tus claves: mostralo solo en tu pantalla y no lo imprimas ni lo compartas.</p>'; q('#n-cp').style.display=''; msg(''); };
+    q('#n-cp').onclick=async()=>{ try{ await navigator.clipboard.writeText(connUrl); msg('Enlace copiado.'); }catch(e){ msg('No se pudo copiar.',true); } };
     q('#n-off').onclick=()=>{ Sync.disconnect(); App.refresh(); };
     window.addEventListener('hp-sync',()=>{ const e=document.getElementById('n-st'); if(e) e.textContent=Sync.status; });
   } else if(tab==='general'){

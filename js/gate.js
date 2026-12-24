@@ -9,6 +9,16 @@
     return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(SALT), iterations: ITER }, k, 256));
   }
   let ok = false; try { ok = localStorage.getItem('hp_auth') === HASH; } catch (e) { /* noop */ }
+  // Enlace "conectar": #conectar=<datos> deja este navegador con la sesion iniciada y la nube conectada
+  let conn = null; try { const m = /^#conectar=([\w-]+)$/.exec(location.hash); if (m) { const b = m[1].replace(/-/g, '+').replace(/_/g, '/'); conn = JSON.parse(decodeURIComponent(escape(atob(b + '==='.slice((b.length + 3) % 4))))); } } catch (e) { conn = null; }
+  if (location.hash.indexOf('#conectar=') === 0) {
+    window.Gate = { ready: () => new Promise(() => {}), seed: async () => null, logout() { /* noop */ } };
+    (async () => {
+      try { if (conn && conn.a && (await derive(String(conn.a))) === HASH) { localStorage.setItem('hp_auth', HASH); localStorage.setItem('hp_connpending', JSON.stringify({ r: conn.r || '', t: conn.t || '', p: conn.p || '' })); } } catch (e) { /* noop */ }
+      history.replaceState(null, '', location.pathname + location.search); location.reload();
+    })();
+    return;
+  }
   let release; const ready = ok ? Promise.resolve() : new Promise((r) => { release = r; });
   let PW = '';
   async function seed() {
